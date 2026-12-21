@@ -1,0 +1,49 @@
+{
+  "_comment": "Shared test cases. The SQL, JavaScript and Python tests all run these and must give identical results.",
+  "normalize": [
+    ["أحمد", "احمد", "alef with hamza above"],
+    ["إبراهيم", "ابراهيم", "alef with hamza below"],
+    ["آمال", "امال", "alef with madda"],
+    ["ٱلرحمن", "الرحمن", "alef wasla"],
+    ["مستشفى", "مستشفي", "alef maqsura -> yeh"],
+    ["مستشفي", "مستشفي", "already yeh"],
+    ["المدرسة", "المدرسه", "teh marbuta -> heh"],
+    ["مسؤول", "مسوول", "waw with hamza"],
+    ["مسئول", "مسيول", "yeh with hamza"],
+    ["شيء", "شيء", "standalone hamza is kept"],
+    ["مُحَمَّدٌ", "محمد", "harakat removed"],
+    ["قُرْآنٌ", "قران", "harakat + madda"],
+    ["كتــــاب", "كتاب", "tatweel removed"],
+    ["ﻻ", "لا", "lam-alef ligature (presentation form, common in text copied from PDFs)"],
+    ["ﺍﻟﺴﻼﻡ", "السلام", "presentation forms from a PDF"],
+    ["ﷲ", "الله", "Allah ligature"],
+    ["٠١٢٣٤٥٦٧٨٩", "0123456789", "Arabic-Indic digits"],
+    ["۰۱۲۳۴۵۶۷۸۹", "0123456789", "Eastern Arabic (Persian) digits"],
+    ["١٢٫٥٪", "12.5%", "Arabic decimal separator and percent"],
+    ["ماذا؟ نعم، لا؛", "ماذا? نعم, لا;", "Arabic punctuation"],
+    ["«القاهرة»", "\"القاهره\"", "guillemets"],
+    ["کتاب", "كتاب", "Farsi keheh"],
+    ["فارسی", "فارسي", "Farsi yeh"],
+    ["  مرحبا    يا   عالم  ", "مرحبا يا عالم", "spaces collapsed and trimmed"],
+    ["سطر\nجديد\tهنا", "سطر جديد هنا", "tabs and newlines"],
+    ["مرحبا\u00a0بك", "مرحبا بك", "no-break space"],
+    ["كلمة\u200cكلمة", "كلمهكلمه", "zero-width non-joiner removed"],
+    ["\u200fمرحبا\u200e", "مرحبا", "direction marks removed"],
+    ["iPhone ١٥ برو", "iphone 15 برو", "mixed Arabic/English, ASCII lower-cased"],
+    ["ÄBC", "Äbc", "only ASCII letters are lower-cased (same in every language)"],
+    ["", "", "empty string"]
+  ],
+  "strip_tashkeel": [
+    ["مُحَمَّدٌ", "محمد"],
+    ["أَحْمَدُ", "أحمد"],
+    ["مُسْتَشْفَى", "مستشفى"],
+    ["كتــــاب", "كتاب"]
+  ],
+  "search_terms": [
+    ["مطاعم في القاهرة", ["مطاعم", "القاهره"]],
+    ["أفضل مطعم اللي في وسط البلد", ["افضل", "مطعم", "وسط", "البلد"]],
+    ["علي", ["علي"]],
+    ["على الطريق", ["علي", "الطريق"]],
+    ["في من إلى", []]
+  ]
+}

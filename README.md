@@ -1,0 +1,141 @@
+# arabic-search
+
+Arabic search that just works in PostgreSQL, with matching helpers for JavaScript/TypeScript and Python.
+
+People type Arabic in many ways. A user searches for `مستشفي الامل` and your database has `مستشفى الأمل`. Someone pastes text from a PDF, and it is full of presentation forms like `ﺍﻟﺴﻼﻡ`. Prices are written `١٢٫٥` in one row and `12.5` in the next. Plain `LIKE` and Postgres full-text search treat all of these as different words, so the result is "no results".
+
+`arabic-search` is one SQL file of plain functions (no extension to compile, nothing to pay for) that fixes this. The same rules are also published for JavaScript/TypeScript and Python, generated from one file, so your app and your database always agree.
+
+## What it folds together
+
+| You might see | It becomes | Why |
+| --- | --- | --- |
+| `أ إ آ ٱ` | `ا` | hamza and madda forms of alef |
+| `ى` | `ي` | alef maqsura |
+| `ة` | `ه` | teh marbuta |
+| `ؤ` / `ئ` | `و` / `ي` | hamza seats, so phone-typed `سوال` finds `سؤال` |
+| `مُحَمَّدٌ` | `محمد` | harakat and Quranic marks removed |
+| `كتــــاب` | `كتاب` | tatweel removed |
+| `ﺍﻟﺴﻼﻡ` `ﻻ` `ﷲ` | `السلام` `لا` `الله` | PDF presentation forms and ligatures (Unicode NFKC) |
+| `٠١٢٣` `۰۱۲۳` | `0123` | Arabic-Indic and Persian digits |
+| `، ؛ ؟ ٪ ٫ « »` | `, ; ? % . " "` | Arabic punctuation |
+| `ک ی` | `ك ي` | Persian keheh and yeh |
+| invisible marks, extra spaces | removed / one space | zero-width and direction marks, tabs, newlines |
+| `iPhone` | `iphone` | ASCII letters lower-cased |
+
+The full list lives in [`rules/rules.json`](rules/rules.json).
+
+## Install (Postgres)
+
+Requires PostgreSQL 13 or newer with a UTF8 database. Run the file once:
+
+```bash
+psql -d yourdb -f sql/arabic_search.sql
+```
+
+On a hosted Postgres (Supabase, Neon, RDS and others), paste the file into the SQL editor and run it. No superuser rights are needed. To remove everything, run `sql/uninstall.sql`.
+
+## Use it
+
+### Full-text search
+
+```sql
+-- once: index the column
+CREATE INDEX places_name_fts ON places USING gin (arabic_tsvector(name));
+
+-- every search
+SELECT id, name
+FROM places
+WHERE arabic_tsvector(name) @@ arabic_tsquery('مستشفي الامل')
+ORDER BY ts_rank(arabic_tsvector(name), arabic_tsquery('مستشفي الامل')) DESC;
+```
+
+`arabic_tsquery` understands web-search syntax (`"exact phrase"`, `or`, `-exclude`) and drops common Arabic and Egyptian stopwords, so `مطاعم في القاهرة` doesn't require the word `في`. It uses Postgres's built-in `arabic` stemmer. For mixed Arabic and English text without stemming, pass `'simple'` as the second argument to both `arabic_tsvector` and `arabic_tsquery`.
+
+### Search as you type
+
+```sql
+SELECT id, name FROM places
+WHERE arabic_tsvector(name) @@ arabic_prefix_tsquery('المدر');   -- finds المدرسة
+```
+
+### Typos (optional, needs the free `pg_trgm` extension)
+
+```sql
+CREATE EXTENSION IF NOT EXISTS pg_trgm;
+CREATE INDEX places_name_trgm ON places USING gin (arabic_normalize(name) gin_trgm_ops);
+
+SELECT id, name FROM places
+ORDER BY similarity(arabic_normalize(name), arabic_normalize('مستشقى الامال')) DESC
+LIMIT 5;
+```
+
+### Simple matching without full-text search
+
+```sql
+SELECT * FROM products WHERE arabic_normalize(title) LIKE '%' || arabic_normalize($1) || '%';
+```
+
+## Functions
+
+| Function | Returns |
+| --- | --- |
+| `arabic_normalize(text)` | the normalized text; the base of everything else |
+| `arabic_strip_tashkeel(text)` | text with only harakat and tatweel removed; letters untouched |
+| `arabic_search_terms(text)` | normalized query words without stopwords |
+| `arabic_tsvector(text, config = 'arabic')` | what you index |
+| `arabic_tsquery(text, config = 'arabic')` | a query from what the user typed; `NULL` if only stopwords were typed |
+| `arabic_prefix_tsquery(text, config = 'arabic')` | a prefix query for search-as-you-type; `NULL` if nothing is left |
+
+All functions are `IMMUTABLE`, `STRICT` and `PARALLEL SAFE`, so they can be used in indexes.
+
+## JavaScript / TypeScript
+
+Same rules, no dependencies, works in the browser, Node, Deno, Bun and edge runtimes.
+
+```ts
+import { normalizeArabic, stripTashkeel, searchTerms } from "arabic-search";
+
+normalizeArabic("مُسْتَشْفَى الأمل");   // "مستشفي الامل"
+searchTerms("مطاعم في القاهرة");          // ["مطاعم", "القاهره"]
+```
+
+Use it on both your data and the query before handing them to Fuse.js, MiniSearch or any client-side filter.
+
+## Python
+
+```python
+from arabic_search import normalize_arabic, search_terms
+
+normalize_arabic("مُسْتَشْفَى الأمل")   # "مستشفي الامل"
+```
+
+## Known limits
+
+- `مسؤول` and `مسئول` (two accepted spellings) do not match each other yet: hamza seats fold to `و` and `ي` so that hamza-less typing works.
+- `على` and the name `علي` become the same word. That is why `على` is not in the stopword list.
+- Broken plurals are not stemmed by Postgres's `arabic` stemmer, so `مطاعم` does not find `مطعم`. Use prefix or trigram search when that matters.
+- Only ASCII letters are lower-cased, so every language gives exactly the same result.
+- Tested on PostgreSQL 16 so far.
+
+## Changing the rules
+
+Edit `rules/rules.json`, then run:
+
+```bash
+python3 scripts/generate.py
+```
+
+This rewrites `sql/arabic_search.sql` and the rule tables for JavaScript and Python, so they can never drift apart.
+
+## Tests
+
+Every language runs the same cases from [`tests/cases.json`](tests/cases.json), and `tests/search_test.sql` checks real searches end to end in Postgres, including that the index is used.
+
+```bash
+bash scripts/test.sh "-h localhost -U postgres"   # needs psql, node 18+, python 3.9+
+```
+
+## License
+
+MIT

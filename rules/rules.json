@@ -1,0 +1,284 @@
+{
+  "_comment": "Single source of truth for the normalization rules. Run scripts/generate.py after editing. Code points are hex.",
+  "version": "0.1.0",
+  "map": [
+    {
+      "to": "0627",
+      "from": [
+        "0622",
+        "0623",
+        "0625",
+        "0671",
+        "0672",
+        "0673"
+      ],
+      "why": "alef with madda, hamza above, hamza below, wasla and wavy hamza -> bare alef"
+    },
+    {
+      "to": "064A",
+      "from": [
+        "0649",
+        "06CC",
+        "0626"
+      ],
+      "why": "alef maqsura, Farsi yeh and yeh with hamza -> yeh"
+    },
+    {
+      "to": "0648",
+      "from": [
+        "0624"
+      ],
+      "why": "waw with hamza -> waw"
+    },
+    {
+      "to": "0647",
+      "from": [
+        "0629",
+        "06C0",
+        "06C1",
+        "06D5"
+      ],
+      "why": "teh marbuta and heh variants -> heh"
+    },
+    {
+      "to": "0643",
+      "from": [
+        "06A9",
+        "06AA"
+      ],
+      "why": "keheh and swash kaf -> kaf"
+    },
+    {
+      "to": "0030",
+      "from": [
+        "0660",
+        "06F0"
+      ]
+    },
+    {
+      "to": "0031",
+      "from": [
+        "0661",
+        "06F1"
+      ]
+    },
+    {
+      "to": "0032",
+      "from": [
+        "0662",
+        "06F2"
+      ]
+    },
+    {
+      "to": "0033",
+      "from": [
+        "0663",
+        "06F3"
+      ]
+    },
+    {
+      "to": "0034",
+      "from": [
+        "0664",
+        "06F4"
+      ]
+    },
+    {
+      "to": "0035",
+      "from": [
+        "0665",
+        "06F5"
+      ]
+    },
+    {
+      "to": "0036",
+      "from": [
+        "0666",
+        "06F6"
+      ]
+    },
+    {
+      "to": "0037",
+      "from": [
+        "0667",
+        "06F7"
+      ]
+    },
+    {
+      "to": "0038",
+      "from": [
+        "0668",
+        "06F8"
+      ]
+    },
+    {
+      "to": "0039",
+      "from": [
+        "0669",
+        "06F9"
+      ]
+    },
+    {
+      "to": "002C",
+      "from": [
+        "060C",
+        "066C"
+      ],
+      "why": "Arabic comma and thousands separator"
+    },
+    {
+      "to": "003B",
+      "from": [
+        "061B"
+      ]
+    },
+    {
+      "to": "003F",
+      "from": [
+        "061F"
+      ]
+    },
+    {
+      "to": "0025",
+      "from": [
+        "066A"
+      ]
+    },
+    {
+      "to": "002E",
+      "from": [
+        "066B"
+      ],
+      "why": "Arabic decimal separator"
+    },
+    {
+      "to": "0020",
+      "from": [
+        "0009",
+        "000A",
+        "000B",
+        "000C",
+        "000D"
+      ],
+      "why": "control whitespace -> space"
+    },
+    {
+      "to": "0022",
+      "from": [
+        "00AB",
+        "00BB"
+      ],
+      "why": "Arabic-style quote marks -> plain double quote"
+    }
+  ],
+  "tashkeel": [
+    [
+      "064B",
+      "065F"
+    ],
+    [
+      "0670",
+      "0670"
+    ],
+    [
+      "06D6",
+      "06DC"
+    ],
+    [
+      "06DF",
+      "06E8"
+    ],
+    [
+      "06EA",
+      "06ED"
+    ],
+    [
+      "08D3",
+      "08E1"
+    ],
+    [
+      "08E3",
+      "08FF"
+    ]
+  ],
+  "tatweel": [
+    [
+      "0640",
+      "0640"
+    ]
+  ],
+  "delete": [
+    [
+      "0674",
+      "0674"
+    ],
+    [
+      "00AD",
+      "00AD"
+    ],
+    [
+      "061C",
+      "061C"
+    ],
+    [
+      "200B",
+      "200F"
+    ],
+    [
+      "202A",
+      "202E"
+    ],
+    [
+      "2066",
+      "2069"
+    ],
+    [
+      "FEFF",
+      "FEFF"
+    ]
+  ],
+  "stopwords": [
+    "في",
+    "من",
+    "إلى",
+    "الى",
+    "عن",
+    "مع",
+    "أو",
+    "ثم",
+    "و",
+    "أن",
+    "إن",
+    "انه",
+    "قد",
+    "هل",
+    "كل",
+    "بين",
+    "عند",
+    "حتى",
+    "إذا",
+    "كما",
+    "منذ",
+    "لدى",
+    "هذا",
+    "هذه",
+    "ذلك",
+    "تلك",
+    "التي",
+    "الذي",
+    "الذين",
+    "هو",
+    "هي",
+    "هم",
+    "اللي",
+    "ده",
+    "دي",
+    "دول",
+    "عشان",
+    "علشان",
+    "بتاع",
+    "بتاعة",
+    "بتاعت"
+  ],
+  "_stopwords_note": "Written as people type them; the generator normalizes and de-duplicates them. على is left out on purpose: it normalizes to علي, the name Ali."
+}
