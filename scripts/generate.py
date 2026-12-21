@@ -81,6 +81,8 @@ SQL = f"""-- arabic-search {VERSION}
 --
 -- Install:   psql -d yourdb -f arabic_search.sql
 -- Functions are created in the first schema on your search_path (usually public).
+-- Functions that call each other remember that search_path (SET search_path
+-- FROM CURRENT), because PostgreSQL 17+ builds indexes with a restricted one.
 
 -- 1. arabic_normalize(text): the one function everything else builds on.
 --    NFKC (fixes PDF presentation forms and lam-alef ligatures), folds
@@ -118,6 +120,7 @@ $fn$;
 CREATE OR REPLACE FUNCTION arabic_search_terms(query text)
 RETURNS text[]
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+SET search_path FROM CURRENT
 AS $fn$
   SELECT coalesce(pg_catalog.array_agg(w ORDER BY n), '{{}}'::text[])
   FROM pg_catalog.unnest(pg_catalog.string_to_array(arabic_normalize(query), ' '))
@@ -132,6 +135,7 @@ $fn$;
 CREATE OR REPLACE FUNCTION arabic_tsvector(doc text, config regconfig DEFAULT 'pg_catalog.arabic')
 RETURNS tsvector
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+SET search_path FROM CURRENT
 AS $fn$
   SELECT pg_catalog.to_tsvector(config, arabic_normalize(doc))
 $fn$;
@@ -142,6 +146,7 @@ $fn$;
 CREATE OR REPLACE FUNCTION arabic_tsquery(query text, config regconfig DEFAULT 'pg_catalog.arabic')
 RETURNS tsquery
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+SET search_path FROM CURRENT
 AS $fn$
   SELECT CASE WHEN pg_catalog.cardinality(t) = 0 THEN NULL
               ELSE pg_catalog.websearch_to_tsquery(config, pg_catalog.array_to_string(t, ' '))
@@ -155,6 +160,7 @@ $fn$;
 CREATE OR REPLACE FUNCTION arabic_prefix_tsquery(query text, config regconfig DEFAULT 'pg_catalog.arabic')
 RETURNS tsquery
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
+SET search_path FROM CURRENT
 AS $fn$
   -- Each typed word w becomes (w:* | w-without-"al"-prefix:*), because the
   -- stemmer drops the article from whole words but not from short fragments.
