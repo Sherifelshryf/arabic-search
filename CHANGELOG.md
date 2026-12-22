@@ -12,6 +12,7 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 ### Added
 - `CONTRIBUTING.md`: how to set up, change a rule, add test cases and run the tests.
 - The Python helper is now marked as typed (`py.typed`), so type checkers use its type hints (#4).
+- `scripts/test.py`: run the full test suite on Windows without bash, Git Bash or WSL (#3).
 
 ## 0.2.0 (2026-12-22)
 

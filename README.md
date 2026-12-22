@@ -153,7 +153,7 @@ This rewrites `sql/arabic_search.sql` and the rule tables for JavaScript and Pyt
 Every language runs the same cases from [`tests/cases.json`](tests/cases.json), and `tests/search_test.sql` checks real searches end to end in Postgres, including that the index is used.
 
 ```bash
-bash scripts/test.sh "-h localhost -U postgres"   # needs psql, node 18+, python 3.9+
+python scripts/test.py "-h localhost -U postgres"   # needs psql, node 18+, python 3.9+
 ```
 
 ## Contributing
