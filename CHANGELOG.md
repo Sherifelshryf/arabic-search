@@ -4,14 +4,19 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+## 0.3.0 (2026-12-22)
+
+### Upgrading
+- No `REINDEX` needed when updating from 0.2.0: only the query functions (`arabic_search_terms`, `arabic_tsquery`) changed. `arabic_normalize` and `arabic_tsvector` give the same output as before.
+
 ### Fixed
 - README: corrected the claim that Postgres's own full-text search treats all Arabic spellings as different, and added a tested comparison with it.
-- Stopwords with attached punctuation are removed from queries without changing the remaining tokens (#1).
-- Keep stopwords inside quoted phrases in `arabic_tsquery` so the exact phrase matches (#2).
+- Stopwords with attached punctuation are removed from queries without changing the remaining tokens (#1, thanks @Ash1-gif).
+- Keep stopwords inside quoted phrases in `arabic_tsquery` so the exact phrase matches (#2, thanks @cyber-suraj).
 
 ### Added
 - `CONTRIBUTING.md`: how to set up, change a rule, add test cases and run the tests.
-- The Python helper is now marked as typed (`py.typed`), so type checkers use its type hints (#4).
+- The Python helper is now marked as typed (`py.typed`), so type checkers use its type hints (#4, thanks @elmehdibajji45-lang).
 
 ## 0.2.0 (2026-12-22)
 

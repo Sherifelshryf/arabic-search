@@ -1,4 +1,4 @@
--- arabic-search 0.2.0
+-- arabic-search 0.3.0
 -- Arabic-aware search for any PostgreSQL 13+ database (UTF8 encoding).
 -- Plain SQL: no extension to compile, nothing to pay for. Works on self-hosted
 -- Postgres and on hosted Postgres (Supabase, Neon, RDS and others).
