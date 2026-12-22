@@ -19,7 +19,7 @@ Postgres ships an `arabic` text search configuration. Tested on PostgreSQL 16, c
 | Persian `ک` `ی` and digits `۱۲۳`, decimal `١٢٫٥` / `12.5` | no match | matches |
 | a zero-width non-joiner inside a word | no match | matches |
 | `مطاعم في القاهرة` typed, stored text has no `في` | no match | matches |
-| quoted phrase `"مدرسة في القاهرة"` | matches | no match yet ([#2](https://github.com/Sherifelshryf/arabic-search/issues/2)) |
+| quoted phrase `"مدرسة في القاهرة"` | matches | matches |
 
 Plain `LIKE` matched none of these pairs except identical text.
 
@@ -68,7 +68,7 @@ WHERE arabic_tsvector(name) @@ arabic_tsquery('مستشفي الامل')
 ORDER BY ts_rank(arabic_tsvector(name), arabic_tsquery('مستشفي الامل')) DESC;
 ```
 
-`arabic_tsquery` understands web-search syntax (`"exact phrase"`, `or`, `-exclude`) and drops common Arabic and Egyptian stopwords, so `مطاعم في القاهرة` doesn't require the word `في`. It uses Postgres's built-in `arabic` stemmer. For mixed Arabic and English text without stemming, pass `'simple'` as the second argument to both `arabic_tsvector` and `arabic_tsquery`.
+`arabic_tsquery` understands web-search syntax (`"exact phrase"`, `or`, `-exclude`) and drops common Arabic and Egyptian stopwords only outside quoted phrases, so `مطاعم في القاهرة` doesn't require the word `في`. It uses Postgres's built-in `arabic` stemmer. For mixed Arabic and English text without stemming, pass `'simple'` as the second argument to both `arabic_tsvector` and `arabic_tsquery`.
 
 ### Search as you type
 
@@ -102,7 +102,7 @@ SELECT * FROM products WHERE arabic_normalize(title) LIKE '%' || arabic_normaliz
 | `arabic_strip_tashkeel(text)` | text with only harakat and tatweel removed; letters untouched |
 | `arabic_search_terms(text)` | normalized query words without stopwords |
 | `arabic_tsvector(text, config = 'arabic')` | what you index |
-| `arabic_tsquery(text, config = 'arabic')` | a query from what the user typed; `NULL` if only stopwords were typed |
+| `arabic_tsquery(text, config = 'arabic')` | a query from what the user typed; `NULL` if only unquoted stopwords were typed |
 | `arabic_prefix_tsquery(text, config = 'arabic')` | a prefix query for search-as-you-type; `NULL` if nothing is left |
 
 All functions are `IMMUTABLE`, `STRICT` and `PARALLEL SAFE`, so they can be used in indexes.
@@ -133,7 +133,6 @@ normalize_arabic("مُسْتَشْفَى الأمل")   # "مستشفي الام
 ## Known limits
 
 - `على` and the name `علي` become the same word. That is why `على` is not in the stopword list.
-- A quoted phrase that contains a stopword, like `"مدرسة في القاهرة"`, does not find that exact text yet, while Postgres's own `arabic` search does ([#2](https://github.com/Sherifelshryf/arabic-search/issues/2)).
 - Broken plurals are not stemmed by Postgres's `arabic` stemmer, so `مطاعم` does not find `مطعم`. Use prefix or trigram search when that matters.
 - Only ASCII letters are lower-cased, so every language gives exactly the same result.
 - After updating to a new version, rebuild indexes that use these functions (`REINDEX`), because normalized text can change between versions.

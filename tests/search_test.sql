@@ -92,5 +92,15 @@ BEGIN
   RAISE NOTICE 'ok  fuzzy match with pg_trgm';
 END $$;
 
+-- Keep these rows separate from the earlier prefix and fuzzy checks.
+INSERT INTO places VALUES
+  (13, 'مدرسة في القاهرة'),
+  (14, 'مدرسة القاهرة'),
+  (15, 'مدرسة قرب القاهرة');
+SELECT pg_temp.expect('quoted stopword remains an exact word', arabic_tsquery('"مدرسة في القاهرة"'), '{13}');
+SELECT pg_temp.expect('unquoted stopword remains optional', arabic_tsquery('مدرسة في القاهرة'), '{13,14,15}');
+SELECT pg_temp.expect('quote state resets after the closing quote', arabic_tsquery('"مدرسة في القاهرة" من or "الطبخ المصري"'), '{9,13}');
+SELECT pg_temp.expect('a quoted stopword can be searched', arabic_tsquery('"في"'), '{13}');
+
 DROP TABLE places;
 \echo 'search_test.sql: all checks passed'
