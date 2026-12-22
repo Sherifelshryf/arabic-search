@@ -12,7 +12,6 @@ Everything you need is free: Git, Python, Node.js and PostgreSQL. You don't need
 - **PostgreSQL 13 or newer** with a UTF8 database. Any of these works:
   - a local install from [postgresql.org/download](https://www.postgresql.org/download/)
   - Docker: `docker run --rm -e POSTGRES_PASSWORD=postgres -p 5432:5432 postgres:16`
-- **bash** for `scripts/test.sh`. On Windows, use Git Bash or WSL for now.
 
 ## How the project is laid out
 
@@ -26,7 +25,7 @@ python/arabic_search/__init__.py   the Python helper (hand-written)
 python/arabic_search/_rules.py     GENERATED
 tests/cases.json        shared test cases: SQL, JavaScript and Python must all give these results
 tests/search_test.sql   end-to-end search checks inside Postgres
-scripts/test.sh         runs every test
+scripts/test.py         runs every test on Linux, macOS and Windows
 ```
 
 Never edit a GENERATED file by hand. Change `rules/rules.json` or `scripts/generate.py`, then regenerate.
@@ -43,10 +42,10 @@ The generator prints a line like `generated v0.2.0: 49 mapped chars, 106 deleted
 
 ## Run the tests
 
-Give `scripts/test.sh` the `psql` options for a server where you may create a scratch database. With the Docker command above:
+Give `scripts/test.py` the `psql` options for a server where you may create a scratch database. With the Docker command above:
 
 ```bash
-PGPASSWORD=postgres bash scripts/test.sh "-h localhost -U postgres"
+PGPASSWORD=postgres python scripts/test.py "-h localhost -U postgres"
 ```
 
 You should see:
