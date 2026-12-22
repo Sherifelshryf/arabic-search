@@ -138,6 +138,10 @@ Every language runs the same cases from [`tests/cases.json`](tests/cases.json), 
 bash scripts/test.sh "-h localhost -U postgres"   # needs psql, node 18+, python 3.9+
 ```
 
+## Contributing
+
+New rules, test cases from real Arabic text and bug reports are all welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get started.
+
 ## License
 
 MIT

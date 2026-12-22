@@ -2,6 +2,11 @@
 
 All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/).
 
+## Unreleased
+
+### Added
+- `CONTRIBUTING.md`: how to set up, change a rule, add test cases and run the tests.
+
 ## 0.2.0 (2026-12-22)
 
 ### Fixed
