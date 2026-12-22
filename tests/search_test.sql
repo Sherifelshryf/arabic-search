@@ -101,6 +101,9 @@ SELECT pg_temp.expect('quoted stopword remains an exact word', arabic_tsquery('"
 SELECT pg_temp.expect('unquoted stopword remains optional', arabic_tsquery('مدرسة في القاهرة'), '{13,14,15}');
 SELECT pg_temp.expect('quote state resets after the closing quote', arabic_tsquery('"مدرسة في القاهرة" من or "الطبخ المصري"'), '{9,13}');
 SELECT pg_temp.expect('a quoted stopword can be searched', arabic_tsquery('"في"'), '{13}');
+SELECT pg_temp.expect('curly quotes work for phrase search', arabic_tsquery('“مدرسة القاهرة”'), '{14}');
+SELECT pg_temp.expect('curly quotes keep a quoted stopword exact', arabic_tsquery('“مدرسة في القاهرة”'), '{13}');
+SELECT pg_temp.expect('low double quote works for phrase search', arabic_tsquery('„مدرسة القاهرة”'), '{14}');
 
 DROP TABLE places;
 \echo 'search_test.sql: all checks passed'

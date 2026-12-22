@@ -107,6 +107,21 @@
       "guillemets"
     ],
     [
+      "“مدرسة القاهرة”",
+      "\"مدرسه القاهره\"",
+      "curly double quotes, as typed by phones and Word"
+    ],
+    [
+      "„مدرسة القاهرة”",
+      "\"مدرسه القاهره\"",
+      "low double quote opening a phrase"
+    ],
+    [
+      "\"مدرسة القاهرة\"",
+      "\"مدرسه القاهره\"",
+      "straight double quotes stay straight double quotes"
+    ],
+    [
       "کتاب",
       "كتاب",
       "Farsi keheh"
@@ -278,6 +293,10 @@
     [
       "مقهى، -في \"في\"",
       ["مقهي,", "-في", "\"في\""]
+    ],
+    [
+      "“في”",
+      ["\"في\""]
     ],
     [
       "أفضل مطعم اللي في وسط البلد",
