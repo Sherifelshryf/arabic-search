@@ -1,0 +1,38 @@
+# Tests the demo page on every change, and puts it on GitHub Pages from main.
+name: demo
+on:
+  push:
+    branches: [main]
+    paths: ["demo/**", "sql/**", ".github/workflows/demo.yml"]
+  pull_request:
+    paths: ["demo/**", "sql/**", ".github/workflows/demo.yml"]
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: bash demo/build.sh
+      - run: node demo/test.mjs
+      - uses: actions/upload-pages-artifact@v3
+        if: github.event_name != 'pull_request'
+        with: { path: demo/_site }
+  publish:
+    if: github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.pages.outputs.page_url }}
+    concurrency:
+      group: pages
+    steps:
+      - id: pages
+        uses: actions/deploy-pages@v4

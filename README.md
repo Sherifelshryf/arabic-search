@@ -6,6 +6,8 @@ People type Arabic in many ways. A user searches for `مستشفي الامل` a
 
 `arabic-search` is one SQL file of plain functions (no extension to compile, nothing to pay for) that fixes this. The same rules are also published for JavaScript/TypeScript and Python, generated from one file, so your app and your database always agree.
 
+**[Try it in your browser](https://sherifelshryf.github.io/arabic-search/)**: type a search and compare it with plain Postgres, nothing to install.
+
 ## What it adds over Postgres's own Arabic search
 
 Postgres ships an `arabic` text search configuration. Tested on PostgreSQL 16, comparing `to_tsvector('arabic', …) @@ websearch_to_tsquery('arabic', …)` with this package:

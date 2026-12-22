@@ -1,0 +1,113 @@
+/* IBM Plex Sans Arabic, SIL Open Font License. See fonts/LICENSE. */
+@font-face { font-family: "Plex Arabic"; src: url(fonts/plex-arabic-400.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Plex Arabic"; src: url(fonts/plex-arabic-600.woff2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+08A0-08FF, U+200C-200F, U+FB50-FDFF, U+FE70-FEFC; }
+@font-face { font-family: "Plex Latin"; src: url(fonts/plex-latin-400.woff2) format("woff2"); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F; }
+@font-face { font-family: "Plex Latin"; src: url(fonts/plex-latin-600.woff2) format("woff2"); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+2000-200B, U+2010-206F; }
+
+:root {
+  color-scheme: light dark;
+  --bg: #ffffff;
+  --text: #1c2024;
+  --quiet: #5c6570;
+  --line: #dde1e6;
+  --edge: #87909b;
+  --blue: #1f5fbf;
+  --tint: #edf4ff;
+  --mark: #ffe48a;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15181c; --text: #e8eaed; --quiet: #a3abb5; --line: #30363d; --edge: #77818c; --blue: #7fb0ff; --tint: #1b2b45; --mark: #6b5613; }
+}
+
+* { box-sizing: border-box; min-width: 0; }
+[hidden] { display: none !important; }
+
+/* Every size is in rem. The root follows the reader's own text size, and grows
+   on screens wider than 1280px. */
+html { font-size: clamp(100%, 50% + 0.625vw, 175%); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); background: var(--bg); color: var(--text); font: 1rem/1.6 "Plex Latin", "Plex Arabic", system-ui, sans-serif; overflow-wrap: anywhere; }
+header, main, footer { max-width: 60rem; margin: 0 auto; padding: 0 min(1.25rem, 5vw); }
+h1, h2, h3, p, ul, pre { margin: 0; padding: 0; }
+ul { list-style: none; }
+b, h1, h2, h3 { font-weight: 600; }
+a { color: var(--blue); text-underline-offset: 0.2em; padding-block: 0.7rem; }
+button, input { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+.quiet { color: var(--quiet); font-size: 0.875rem; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; column-gap: 1rem; min-height: 3.75rem; }
+h1 { margin-top: 1rem; font-size: 1.5rem; line-height: 1.25; }
+.intro { margin-top: 0.5rem; max-width: 40em; color: var(--quiet); }
+
+#form { position: relative; margin-top: 1.5rem; scroll-margin-top: 0.5rem; }
+#form svg { position: absolute; left: 1rem; top: 1rem; width: 1.5rem; height: 1.5rem; fill: none; stroke: var(--quiet); stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+#q { display: block; width: 100%; height: 3.5rem; padding: 0 1.125rem 0 3.25rem; font-size: 1.25rem; background: var(--bg); border: 2px solid var(--edge); border-radius: 0.625rem; appearance: none; -webkit-appearance: none; }
+#q:focus { border-color: var(--blue); outline: 3px solid var(--tint); outline-offset: 0; }
+#q::placeholder { color: var(--quiet); opacity: 1; }
+
+#examples { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.75rem; scroll-margin-top: 0.5rem; }
+#examples span { color: var(--quiet); margin-right: 0.25rem; }
+button { min-width: 2.75rem; min-height: 2.75rem; padding: 0.25rem 1rem; background: var(--bg); border: 1px solid var(--edge); border-radius: 0.5rem; cursor: pointer; touch-action: manipulation; }
+button:active { border-color: var(--blue); background: var(--tint); }
+#examples [aria-pressed=true] { background: var(--blue); border-color: var(--blue); color: var(--bg); }
+
+/* Room for a few results, so the page doesn't jump. */
+#loading, #failed, #results { margin-top: 1.5rem; min-height: 18rem; }
+body:not([data-state=loading]) #loading, body:not([data-state=failed]) #failed, body:not([data-state=ready]) #results { display: none; }
+progress { display: block; width: 100%; max-width: 26rem; height: 0.625rem; margin: 0.5rem 0; accent-color: var(--blue); }
+#failed p { margin-bottom: 0.5rem; }
+
+#note { min-height: 3.2em; }
+.two { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.75rem; margin-top: 1rem; }
+h2 { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; column-gap: 0.5rem; font-size: 1.125rem; padding-bottom: 0.5rem; border-bottom: 2px solid var(--text); }
+h2 span { font-size: 0.9375rem; font-weight: 400; color: var(--quiet); }
+.two li { padding: 0.625rem 0.75rem; border-bottom: 1px solid var(--line); font-size: 1.125rem; }
+.two .none { padding-inline: 0; color: var(--quiet); font-size: 1rem; }
+.two button { margin-top: 0.75rem; }
+.new { background: var(--tint); }
+mark { background: var(--mark); color: inherit; border-radius: 3px; padding: 1px 3px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+#key { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.625rem; }
+#key i { flex: none; width: 1rem; height: 1rem; background: var(--tint); border: 1px solid var(--edge); border-radius: 3px; }
+
+.more { margin-top: 2rem; border-top: 1px solid var(--line); }
+details { border-bottom: 1px solid var(--line); }
+summary { padding: 0.7rem 0; cursor: pointer; }
+details[open] { padding-bottom: 1.25rem; }
+#add div { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.25rem 0; max-width: 32rem; }
+#line { flex: 1 1 12rem; height: 2.75rem; padding: 0 0.75rem; background: var(--bg); border: 1px solid var(--edge); border-radius: 0.5rem; }
+#ads { margin-top: 0.75rem; }
+#ads li { padding: 0.375rem 0; border-top: 1px solid var(--line); }
+.option { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; }
+.option input { flex: none; width: 1.25rem; height: 1.25rem; margin: 0; accent-color: var(--blue); }
+h3 { margin-top: 0.75rem; font-size: 0.9375rem; }
+pre { margin-top: 0.25rem; padding: 0.75rem; background: var(--tint); border-radius: 0.5rem; font: 0.8125rem/1.6 ui-monospace, Consolas, Menlo, monospace; white-space: pre-wrap; }
+
+footer { margin-top: 0.75rem; padding-bottom: 2rem; color: var(--quiet); font-size: 0.875rem; }
+footer p { margin-top: 1rem; }
+
+@media (hover: hover) {
+  button:hover { border-color: var(--blue); }
+}
+@media (min-width: 24em) {
+  h1 { font-size: 1.75rem; }
+}
+@media (min-width: 42em) {
+  h1 { margin-top: 1.75rem; font-size: 2.25rem; }
+  .intro { font-size: 1.125rem; }
+  #note { min-height: 1.6em; }
+  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+  #ads { columns: 2; column-gap: 2rem; }
+  #ads li { break-inside: avoid; }
+}
+/* A phone held sideways: less space above the search. */
+@media (min-width: 34em) and (max-height: 30em) {
+  header { min-height: 2.75rem; }
+  h1 { margin-top: 0; font-size: 1.5rem; }
+  .intro { margin-top: 0.25rem; font-size: 1rem; }
+  #form { margin-top: 0.75rem; }
+  #loading, #failed, #results { margin-top: 1rem; min-height: 12rem; }
+}
+@media (forced-colors: active) {
+  #examples [aria-pressed=true] { outline: 3px solid; }
+}

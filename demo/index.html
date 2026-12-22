@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Try arabic-search: Arabic search for Postgres</title>
+<meta name="description" content="Search Arabic text with plain Postgres and with arabic-search, side by side, and see what Postgres misses. Runs in your browser.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="arabic-search">
+<meta property="og:title" content="Try arabic-search: Arabic search for Postgres">
+<meta property="og:description" content="Search Arabic text with plain Postgres and with arabic-search, side by side, and see what Postgres misses. Runs in your browser.">
+<meta property="og:url" content="https://sherifelshryf.github.io/arabic-search/">
+<meta property="og:image" content="https://sherifelshryf.github.io/arabic-search/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A search for مطاعم. Postgres has 1 result, arabic-search has 3.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#15181c" media="(prefers-color-scheme: dark)">
+<link rel="icon" href="icon.svg">
+<link rel="preload" href="fonts/plex-arabic-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/plex-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-state="loading">
+
+<header>
+  <b>arabic-search</b>
+  <a href="https://github.com/Sherifelshryf/arabic-search">GitHub</a>
+</header>
+
+<main>
+  <h1>Arabic search for Postgres</h1>
+  <p class="intro">arabic-search is a free add-on that helps Postgres find Arabic words written in different ways. Search these made-up ads to compare the two.</p>
+
+  <form id="form" role="search">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+    <input id="q" type="search" dir="auto" lang="ar" aria-label="Search the ads" placeholder="Search in Arabic" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="search">
+  </form>
+  <div id="examples" role="group" aria-label="Example searches"><span>Try</span></div>
+
+  <div id="loading">
+    <p id="status">Downloading Postgres</p>
+    <progress id="bar" aria-labelledby="status"></progress>
+    <p class="quiet">The real Postgres runs inside this page. There’s nothing to install.</p>
+  </div>
+
+  <div id="failed" role="alert">
+    <p><b>Postgres didn’t start.</b> Check your connection, or try a newer browser.</p>
+    <p class="quiet" id="error"></p>
+    <button type="button" id="retry">Try again</button>
+  </div>
+
+  <div id="results">
+    <p id="note" aria-live="polite"><b id="title"></b> <span id="why"></span></p>
+    <div class="two">
+      <section>
+        <h2>Postgres <span id="pg-count"></span></h2>
+        <ul id="pg"></ul>
+        <button type="button" id="pg-all" hidden></button>
+      </section>
+      <section>
+        <h2>arabic-search <span id="as-count"></span></h2>
+        <ul id="as"></ul>
+        <button type="button" id="as-all" hidden></button>
+        <p id="key" class="quiet" hidden><i></i> Postgres missed these</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="more">
+    <details>
+      <summary>All <span id="total"></span> ads, and add your own</summary>
+      <form id="add">
+        <label for="line">Your line. It stays in this page.</label>
+        <div><input id="line" dir="auto" maxlength="120" autocomplete="off"><button>Add</button></div>
+        <p id="added" class="quiet" aria-live="polite"></p>
+      </form>
+      <ul id="ads" lang="ar"></ul>
+    </details>
+    <details>
+      <summary>Settings and SQL</summary>
+      <label class="option"><input type="checkbox" id="plurals" checked> Use the optional plurals add-on</label>
+      <h3>Postgres</h3>
+      <pre id="sql-pg" tabindex="0"></pre>
+      <h3>arabic-search</h3>
+      <pre id="sql-as" tabindex="0"></pre>
+    </details>
+  </div>
+</main>
+
+<footer>
+  <p><a href="https://github.com/Sherifelshryf/arabic-search#install-postgres">Install arabic-search</a>. It’s one SQL file, plus an optional one for plurals. Free and MIT licensed.</p>
+  <p>This page runs <span id="version">PostgreSQL</span> in your browser with <a href="https://pglite.dev">PGlite</a>.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
