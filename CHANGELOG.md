@@ -4,14 +4,17 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+## 0.4.0 (2026-12-22)
+
+### Upgrading
+- Run `sql/arabic_search.sql` again. `arabic_tsvector` gives the same output as before, so full-text indexes and stored `tsvector` columns need nothing.
+- `arabic_normalize` now turns curly double quotes (“ ” „) into `"`. If you index `arabic_normalize` (the trigram or `LIKE` recipes) or store its result in a column, and your text has those quotes, rebuild that index (`REINDEX INDEX your_index;`) and refresh that column (`UPDATE places SET name = name;`).
+
 ### Added
-- Plurals add-on: `sql/arabic_search_plurals.sql` and `arabic_plural_tsquery`, so `مطاعم` finds `مطعم` and the other way round. Optional, and it doesn't change existing indexes. Word list by @kareemkhaalil (#12).
+- Plurals add-on: `sql/arabic_search_plurals.sql` and `arabic_plural_tsquery`, so `مطاعم` finds `مطعم` and the other way round. Optional, and it doesn't change existing indexes. Word list by @kareemkhaalil (#12, #19).
 
 ### Fixed
-- Curly double quotes (“ ”, „) now work for exact phrase search, like straight quotes and « » (#9).
-
-### Changed
-- Normalized text changes for text containing curly double quotes, so rebuild indexes that use `arabic_normalize`, `arabic_tsvector` or the trigram recipe after updating (`REINDEX INDEX your_index;`).
+- Curly double quotes (“ ” „) now work for exact phrase search, like straight quotes and « » (#9, thanks @haseemajaz).
 
 ## 0.3.0 (2026-12-22)
 
