@@ -39,6 +39,7 @@ SET client_min_messages = notice;
 SELECT pg_temp.expect('alef maqsura + hamza typed without them', arabic_tsquery('مستشفي الامل'), '{1}');
 SELECT pg_temp.expect('teh marbuta typed as heh, with article', arabic_tsquery('المدرسه'), '{2}');
 SELECT pg_temp.expect('stopword "في" is ignored', arabic_tsquery('مطاعم في القاهرة'), '{3}');
+SELECT pg_temp.expect('punctuated stopword "في" is ignored', arabic_tsquery('مطاعم (في) القاهرة'), '{3}');
 SELECT pg_temp.expect('diacritics in the data', arabic_tsquery('محمد'), '{4}');
 SELECT pg_temp.expect('Arabic digits in the query', arabic_tsquery('iphone ١٥'), '{5}');
 SELECT pg_temp.expect('alef maqsura in the data', arabic_tsquery('مصطفي'), '{6}');

@@ -6,7 +6,8 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ### Fixed
 - README: corrected the claim that Postgres's own full-text search treats all Arabic spellings as different, and added a tested comparison with it.
-- README: known limits now list the quoted-phrase gap (#2) and stopwords with punctuation (#1).
+- Stopwords with attached punctuation are removed from queries without changing the remaining tokens (#1).
+- README: documented the existing quoted-phrase gap (#2).
 
 ### Added
 - `CONTRIBUTING.md`: how to set up, change a rule, add test cases and run the tests.

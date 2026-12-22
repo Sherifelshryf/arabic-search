@@ -5,7 +5,7 @@
  * Use normalizeArabic() on both the stored text and the user's query, for
  * example before passing them to Fuse.js, MiniSearch, or a SQL LIKE.
  */
-import { CONTEXT, DELETE_CHARS, MAP_FROM, MAP_TO, RULES_VERSION, STOPWORDS, STRIP_CHARS } from "./rules.generated.js";
+import { CONTEXT, DELETE_CHARS, MAP_FROM, MAP_TO, RULES_VERSION, STOPWORD_EDGE_PUNCTUATION, STOPWORDS, STRIP_CHARS } from "./rules.generated.js";
 
 export { RULES_VERSION, STOPWORDS };
 
@@ -38,9 +38,17 @@ export function stripTashkeel(input: string): string {
   return out;
 }
 
+function stopwordKey(word: string): string {
+  let start = 0;
+  let end = word.length;
+  while (start < end && STOPWORD_EDGE_PUNCTUATION.includes(word[start])) start++;
+  while (end > start && STOPWORD_EDGE_PUNCTUATION.includes(word[end - 1])) end--;
+  return word.slice(start, end);
+}
+
 /** Normalized query words with common Arabic and Egyptian stopwords removed. */
 export function searchTerms(query: string): string[] {
   return normalizeArabic(query)
     .split(" ")
-    .filter((w) => w !== "" && !STOP.has(w));
+    .filter((w) => w !== "" && !STOP.has(stopwordKey(w)));
 }
