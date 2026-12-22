@@ -6,6 +6,7 @@ Run from anywhere:  python3 -I scripts/generate.py
 """
 import json
 import pathlib
+import re
 import unicodedata
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -30,6 +31,14 @@ for rule in RULES["map"]:
         MAP[ch(src)] = ch(rule["to"])
 
 STRIP = expand(RULES["tashkeel"]) + expand(RULES["tatweel"])
+
+
+def unu(text: str) -> str:
+    """Expand \\uXXXX in a rules.json pattern into the real character."""
+    return re.sub(r"\\u([0-9A-Fa-f]{4})", lambda m: chr(int(m.group(1), 16)), text)
+
+
+CONTEXT = [(unu(r["pattern"]), unu(r["replace"])) for r in RULES.get("context", [])]
 DELETE = STRIP + expand(RULES["delete"])
 assert not set(MAP) & set(DELETE), "a character is both mapped and deleted"
 
@@ -38,7 +47,10 @@ def py_normalize(text: str) -> str:
     """Reference implementation used only to normalize the stopword list."""
     s = unicodedata.normalize("NFKC", text)
     dele = set(DELETE)
-    s = "".join(MAP.get(c, c) for c in s if c not in dele)
+    s = "".join(c for c in s if c not in dele)
+    for pat, rep in CONTEXT:
+        s = re.sub(pat, rep, s)
+    s = "".join(MAP.get(c, c) for c in s)
     while "  " in s:
         s = s.replace("  ", " ")
     s = s.strip(" ")
@@ -66,8 +78,14 @@ def sql_u(s: str) -> str:
 
 map_from = "".join(MAP.keys())
 map_to = "".join(MAP.values())
-sql_from = sql_u(map_from + "".join(DELETE))
+sql_delete = sql_u("".join(DELETE))
+sql_from = sql_u(map_from)
 sql_to = sql_u(map_to)
+
+inner = "pg_catalog.translate(pg_catalog.normalize(input, 'NFKC'), " + sql_delete + ", '')"
+for pat, rep in CONTEXT:
+    inner = "pg_catalog.regexp_replace(" + inner + ", " + sql_u(pat) + ", " + sql_u(rep) + ", 'g')"
+sql_core = inner
 sql_strip = sql_u("".join(STRIP))
 sql_stop = "ARRAY[" + ", ".join(sql_u(w) for w in STOPWORDS) + "]::text[]"
 
@@ -85,9 +103,10 @@ SQL = f"""-- arabic-search {VERSION}
 -- FROM CURRENT), because PostgreSQL 17+ builds indexes with a restricted one.
 
 -- 1. arabic_normalize(text): the one function everything else builds on.
---    NFKC (fixes PDF presentation forms and lam-alef ligatures), folds
---    hamza/alef forms, alef maqsura, teh marbuta, Farsi letters and Arabic
---    digits, removes tashkeel, tatweel and invisible marks, collapses spaces
+--    NFKC (fixes PDF presentation forms and lam-alef ligatures), removes
+--    tashkeel, tatweel and invisible marks, unifies hamza spellings that
+--    depend on the next letter (مسئول = مسؤول, شيء = شئ), folds hamza/alef
+--    forms, alef maqsura, teh marbuta, Farsi letters and Arabic digits, collapses spaces
 --    and lower-cases ASCII letters. Same output as the JS and Python helpers.
 CREATE OR REPLACE FUNCTION arabic_normalize(input text)
 RETURNS text
@@ -97,7 +116,7 @@ AS $fn$
            pg_catalog.btrim(
              pg_catalog.regexp_replace(
                pg_catalog.translate(
-                 pg_catalog.normalize(input, 'NFKC'),
+                 {sql_core},
                  {sql_from},
                  {sql_to}),
                ' {{2,}}', ' ', 'g'),
@@ -211,6 +230,7 @@ ts = [
     f"export const DELETE_CHARS = {js_str(''.join(DELETE))};",
     f"export const STRIP_CHARS = {js_str(''.join(STRIP))};",
     "export const STOPWORDS: readonly string[] = [" + ", ".join(js_str(w) for w in STOPWORDS) + "];",
+    "export const CONTEXT: ReadonlyArray<readonly [string, string]> = [" + ", ".join("[" + js_str(p) + ", " + js_str(r) + "]" for p, r in CONTEXT) + "];",
     "",
 ]
 (ROOT / "js" / "src" / "rules.generated.ts").write_text("\n".join(ts), encoding="utf-8")
@@ -229,6 +249,7 @@ py = [
     f"DELETE_CHARS = {py_str(''.join(DELETE))}",
     f"STRIP_CHARS = {py_str(''.join(STRIP))}",
     "STOPWORDS = frozenset([" + ", ".join(py_str(w) for w in STOPWORDS) + "])",
+    "CONTEXT = (" + "".join("(" + py_str(p) + ", " + py_str(r) + "), " for p, r in CONTEXT) + ")",
     "",
 ]
 (ROOT / "python" / "arabic_search" / "_rules.py").write_text("\n".join(py), encoding="utf-8")

@@ -1,4 +1,4 @@
--- arabic-search 0.1.0
+-- arabic-search 0.2.0
 -- Arabic-aware search for any PostgreSQL 13+ database (UTF8 encoding).
 -- Plain SQL: no extension to compile, nothing to pay for. Works on self-hosted
 -- Postgres and on hosted Postgres (Supabase, Neon, RDS and others).
@@ -12,9 +12,10 @@
 -- FROM CURRENT), because PostgreSQL 17+ builds indexes with a restricted one.
 
 -- 1. arabic_normalize(text): the one function everything else builds on.
---    NFKC (fixes PDF presentation forms and lam-alef ligatures), folds
---    hamza/alef forms, alef maqsura, teh marbuta, Farsi letters and Arabic
---    digits, removes tashkeel, tatweel and invisible marks, collapses spaces
+--    NFKC (fixes PDF presentation forms and lam-alef ligatures), removes
+--    tashkeel, tatweel and invisible marks, unifies hamza spellings that
+--    depend on the next letter (مسئول = مسؤول, شيء = شئ), folds hamza/alef
+--    forms, alef maqsura, teh marbuta, Farsi letters and Arabic digits, collapses spaces
 --    and lower-cases ASCII letters. Same output as the JS and Python helpers.
 CREATE OR REPLACE FUNCTION arabic_normalize(input text)
 RETURNS text
@@ -24,8 +25,8 @@ AS $fn$
            pg_catalog.btrim(
              pg_catalog.regexp_replace(
                pg_catalog.translate(
-                 pg_catalog.normalize(input, 'NFKC'),
-                 U&'\0622\0623\0625\0671\0672\0673\0649\06CC\0626\0624\0629\06C0\06C1\06D5\06A9\06AA\0660\06F0\0661\06F1\0662\06F2\0663\06F3\0664\06F4\0665\06F5\0666\06F6\0667\06F7\0668\06F8\0669\06F9\060C\066C\061B\061F\066A\066B\0009\000A\000B\000C\000D\00AB\00BB\064B\064C\064D\064E\064F\0650\0651\0652\0653\0654\0655\0656\0657\0658\0659\065A\065B\065C\065D\065E\065F\0670\06D6\06D7\06D8\06D9\06DA\06DB\06DC\06DF\06E0\06E1\06E2\06E3\06E4\06E5\06E6\06E7\06E8\06EA\06EB\06EC\06ED\08D3\08D4\08D5\08D6\08D7\08D8\08D9\08DA\08DB\08DC\08DD\08DE\08DF\08E0\08E1\08E3\08E4\08E5\08E6\08E7\08E8\08E9\08EA\08EB\08EC\08ED\08EE\08EF\08F0\08F1\08F2\08F3\08F4\08F5\08F6\08F7\08F8\08F9\08FA\08FB\08FC\08FD\08FE\08FF\0640\0674\00AD\061C\200B\200C\200D\200E\200F\202A\202B\202C\202D\202E\2066\2067\2068\2069\FEFF',
+                 pg_catalog.regexp_replace(pg_catalog.regexp_replace(pg_catalog.translate(pg_catalog.normalize(input, 'NFKC'), U&'\064B\064C\064D\064E\064F\0650\0651\0652\0653\0654\0655\0656\0657\0658\0659\065A\065B\065C\065D\065E\065F\0670\06D6\06D7\06D8\06D9\06DA\06DB\06DC\06DF\06E0\06E1\06E2\06E3\06E4\06E5\06E6\06E7\06E8\06EA\06EB\06EC\06ED\08D3\08D4\08D5\08D6\08D7\08D8\08D9\08DA\08DB\08DC\08DD\08DE\08DF\08E0\08E1\08E3\08E4\08E5\08E6\08E7\08E8\08E9\08EA\08EB\08EC\08ED\08EE\08EF\08F0\08F1\08F2\08F3\08F4\08F5\08F6\08F7\08F8\08F9\08FA\08FB\08FC\08FD\08FE\08FF\0640\0674\00AD\061C\200B\200C\200D\200E\200F\202A\202B\202C\202D\202E\2066\2067\2068\2069\FEFF', ''), U&'\005B\0626\0621\005D\0028\003F\003D\0648\0029', U&'\0648', 'g'), U&'\064A\005B\0621\0626\005D\0028\003F\003D\005B\005E\0621\002D\064A\005D\007C\0024\0029', U&'\064A', 'g'),
+                 U&'\0622\0623\0625\0671\0672\0673\0649\06CC\0626\0624\0629\06C0\06C1\06D5\06A9\06AA\0660\06F0\0661\06F1\0662\06F2\0663\06F3\0664\06F4\0665\06F5\0666\06F6\0667\06F7\0668\06F8\0669\06F9\060C\066C\061B\061F\066A\066B\0009\000A\000B\000C\000D\00AB\00BB',
                  U&'\0627\0627\0627\0627\0627\0627\064A\064A\064A\0648\0647\0647\0647\0647\0643\064300112233445566778899\002C\002C\003B\003F\0025\002E     \0022\0022'),
                ' {2,}', ' ', 'g'),
              ' ')

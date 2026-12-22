@@ -16,7 +16,9 @@ INSERT INTO places VALUES
   (7, 'ﺍﻟﺴﻼﻡ للتجارة'),
   (8, 'سؤال وجواب'),
   (9, 'كتــــاب الطبخ المصري'),
-  (10, 'مدارس الإسكندرية');
+  (10, 'مدارس الإسكندرية'),
+  (11, 'مسئول المبيعات'),
+  (12, 'شئون الطلاب');
 
 -- The index people would create in a real app.
 CREATE INDEX places_name_fts ON places USING gin (arabic_tsvector(name));
@@ -42,6 +44,8 @@ SELECT pg_temp.expect('Arabic digits in the query', arabic_tsquery('iphone ١٥'
 SELECT pg_temp.expect('alef maqsura in the data', arabic_tsquery('مصطفي'), '{6}');
 SELECT pg_temp.expect('PDF presentation forms in the data', arabic_tsquery('السلام'), '{7}');
 SELECT pg_temp.expect('hamza left out when typing (common on phones)', arabic_tsquery('سوال'), '{8}');
+SELECT pg_temp.expect('مسؤول finds مسئول', arabic_tsquery('مسؤول'), '{11}');
+SELECT pg_temp.expect('شؤون finds شئون', arabic_tsquery('شؤون الطلاب'), '{12}');
 SELECT pg_temp.expect('tatweel in the data', arabic_tsquery('كتاب'), '{9}');
 SELECT pg_temp.expect('phrase search', arabic_tsquery('"الطبخ المصري"'), '{9}');
 SELECT pg_temp.expect('OR search', arabic_tsquery('صيدليه or مكتبه'), '{4,6}');

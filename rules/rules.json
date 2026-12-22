@@ -1,6 +1,6 @@
 {
   "_comment": "Single source of truth for the normalization rules. Run scripts/generate.py after editing. Code points are hex.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "map": [
     {
       "to": "0627",
@@ -280,5 +280,18 @@
     "بتاعة",
     "بتاعت"
   ],
-  "_stopwords_note": "Written as people type them; the generator normalizes and de-duplicates them. على is left out on purpose: it normalizes to علي, the name Ali."
+  "_stopwords_note": "Written as people type them; the generator normalizes and de-duplicates them. على is left out on purpose: it normalizes to علي, the name Ali.",
+  "context": [
+    {
+      "pattern": "[\\u0626\\u0621](?=\\u0648)",
+      "replace": "\\u0648",
+      "why": "yeh-hamza or hamza before waw is written as waw-hamza: مسئول = مسؤول, شئون = شؤون, رءوف = رؤوف"
+    },
+    {
+      "pattern": "\\u064A[\\u0621\\u0626](?=[^\\u0621-\\u064A]|$)",
+      "replace": "\\u064A",
+      "why": "final hamza after yeh: شيء = شئ, سيء = سيئ, بطيء = بطئ"
+    }
+  ],
+  "_context_note": "Context rules run after tashkeel/tatweel/invisible marks are deleted and before the letter map. Patterns use only syntax that PostgreSQL, JavaScript and Python regexes share; \\uXXXX is expanded to the character by the generator."
 }

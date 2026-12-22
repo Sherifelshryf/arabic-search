@@ -14,6 +14,7 @@ People type Arabic in many ways. A user searches for `مستشفي الامل` a
 | `ى` | `ي` | alef maqsura |
 | `ة` | `ه` | teh marbuta |
 | `ؤ` / `ئ` | `و` / `ي` | hamza seats, so phone-typed `سوال` finds `سؤال` |
+| `مسئول` `شئ` | `مسوول` `شي` | accepted hamza spellings unified: `مسئول` = `مسؤول`, `شئ` = `شيء` |
 | `مُحَمَّدٌ` | `محمد` | harakat and Quranic marks removed |
 | `كتــــاب` | `كتاب` | tatweel removed |
 | `ﺍﻟﺴﻼﻡ` `ﻻ` `ﷲ` | `السلام` `لا` `الله` | PDF presentation forms and ligatures (Unicode NFKC) |
@@ -114,11 +115,10 @@ normalize_arabic("مُسْتَشْفَى الأمل")   # "مستشفي الام
 
 ## Known limits
 
-- `مسؤول` and `مسئول` (two accepted spellings) do not match each other yet: hamza seats fold to `و` and `ي` so that hamza-less typing works.
 - `على` and the name `علي` become the same word. That is why `على` is not in the stopword list.
 - Broken plurals are not stemmed by Postgres's `arabic` stemmer, so `مطاعم` does not find `مطعم`. Use prefix or trigram search when that matters.
 - Only ASCII letters are lower-cased, so every language gives exactly the same result.
-- Tested on PostgreSQL 16 so far.
+- After updating to a new version, rebuild indexes that use these functions (`REINDEX`), because normalized text can change between versions.
 
 ## Changing the rules
 

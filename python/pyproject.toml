@@ -1,6 +1,6 @@
 [project]
 name = "arabic-search"
-version = "0.1.0"
+version = "0.2.0"
 description = "Arabic search normalization that matches the arabic-search SQL functions for Postgres."
 license = { text = "MIT" }
 requires-python = ">=3.9"
