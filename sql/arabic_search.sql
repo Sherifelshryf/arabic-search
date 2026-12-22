@@ -70,16 +70,27 @@ $fn$;
 
 -- 5. arabic_tsquery(text [, config]): turns what a user typed into a query.
 --    Supports web-search syntax: "exact phrase", or, -exclude.
---    Returns NULL when nothing is left to search for (only stopwords).
+--    Preserve words inside quotes. Return NULL if only unquoted stopwords remain.
 CREATE OR REPLACE FUNCTION arabic_tsquery(query text, config regconfig DEFAULT 'pg_catalog.arabic')
 RETURNS tsquery
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
 SET search_path FROM CURRENT
 AS $fn$
-  SELECT CASE WHEN pg_catalog.cardinality(t) = 0 THEN NULL
-              ELSE pg_catalog.websearch_to_tsquery(config, pg_catalog.array_to_string(t, ' '))
-         END
-  FROM (SELECT arabic_search_terms(query) AS t) s
+  -- An odd number of earlier quotes means the current token is in a phrase.
+  -- Keep quote-bearing tokens intact for websearch_to_tsquery to parse.
+  WITH tokens AS (
+    SELECT w, n,
+           pg_catalog.sum(pg_catalog.length(w) - pg_catalog.length(pg_catalog.replace(w, '"', '')))
+             OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS earlier_quotes
+    FROM pg_catalog.unnest(pg_catalog.string_to_array(arabic_normalize(query), ' '))
+         WITH ORDINALITY AS t(w, n)
+    WHERE w <> ''
+  )
+  SELECT pg_catalog.websearch_to_tsquery(config, pg_catalog.string_agg(w, ' ' ORDER BY n))
+  FROM tokens
+  WHERE coalesce(earlier_quotes, 0) % 2 = 1
+     OR pg_catalog.strpos(w, '"') > 0
+     OR NOT (pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D') = ANY (ARRAY[U&'\0641\064A', U&'\0645\0646', U&'\0627\0644\064A', U&'\0639\0646', U&'\0645\0639', U&'\0627\0648', U&'\062B\0645', U&'\0648', U&'\0627\0646', U&'\0627\0646\0647', U&'\0642\062F', U&'\0647\0644', U&'\0643\0644', U&'\0628\064A\0646', U&'\0639\0646\062F', U&'\062D\062A\064A', U&'\0627\0630\0627', U&'\0643\0645\0627', U&'\0645\0646\0630', U&'\0644\062F\064A', U&'\0647\0630\0627', U&'\0647\0630\0647', U&'\0630\0644\0643', U&'\062A\0644\0643', U&'\0627\0644\062A\064A', U&'\0627\0644\0630\064A', U&'\0627\0644\0630\064A\0646', U&'\0647\0648', U&'\0647\064A', U&'\0647\0645', U&'\0627\0644\0644\064A', U&'\062F\0647', U&'\062F\064A', U&'\062F\0648\0644', U&'\0639\0634\0627\0646', U&'\0639\0644\0634\0627\0646', U&'\0628\062A\0627\0639', U&'\0628\062A\0627\0639\0647', U&'\0628\062A\0627\0639\062A']::text[]))
 $fn$;
 
 -- 6. arabic_prefix_tsquery(text [, config]): for search-as-you-type. Every

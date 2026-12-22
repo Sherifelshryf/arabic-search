@@ -164,16 +164,27 @@ $fn$;
 
 -- 5. arabic_tsquery(text [, config]): turns what a user typed into a query.
 --    Supports web-search syntax: "exact phrase", or, -exclude.
---    Returns NULL when nothing is left to search for (only stopwords).
+--    Preserve words inside quotes. Return NULL if only unquoted stopwords remain.
 CREATE OR REPLACE FUNCTION arabic_tsquery(query text, config regconfig DEFAULT 'pg_catalog.arabic')
 RETURNS tsquery
 LANGUAGE sql IMMUTABLE STRICT PARALLEL SAFE
 SET search_path FROM CURRENT
 AS $fn$
-  SELECT CASE WHEN pg_catalog.cardinality(t) = 0 THEN NULL
-              ELSE pg_catalog.websearch_to_tsquery(config, pg_catalog.array_to_string(t, ' '))
-         END
-  FROM (SELECT arabic_search_terms(query) AS t) s
+  -- An odd number of earlier quotes means the current token is in a phrase.
+  -- Keep quote-bearing tokens intact for websearch_to_tsquery to parse.
+  WITH tokens AS (
+    SELECT w, n,
+           pg_catalog.sum(pg_catalog.length(w) - pg_catalog.length(pg_catalog.replace(w, '"', '')))
+             OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS earlier_quotes
+    FROM pg_catalog.unnest(pg_catalog.string_to_array(arabic_normalize(query), ' '))
+         WITH ORDINALITY AS t(w, n)
+    WHERE w <> ''
+  )
+  SELECT pg_catalog.websearch_to_tsquery(config, pg_catalog.string_agg(w, ' ' ORDER BY n))
+  FROM tokens
+  WHERE coalesce(earlier_quotes, 0) % 2 = 1
+     OR pg_catalog.strpos(w, '"') > 0
+     OR NOT (pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION)}) = ANY ({sql_stop}))
 $fn$;
 
 -- 6. arabic_prefix_tsquery(text [, config]): for search-as-you-type. Every
