@@ -2,9 +2,26 @@
 
 Arabic search that just works in PostgreSQL, with matching helpers for JavaScript/TypeScript and Python.
 
-People type Arabic in many ways. A user searches for `مستشفي الامل` and your database has `مستشفى الأمل`. Someone pastes text from a PDF, and it is full of presentation forms like `ﺍﻟﺴﻼﻡ`. Prices are written `١٢٫٥` in one row and `12.5` in the next. Plain `LIKE` and Postgres full-text search treat all of these as different words, so the result is "no results".
+People type Arabic in many ways. A user searches for `مستشفي الامل` and your database has `مستشفى الأمل`. Someone pastes text from a PDF, and it is full of presentation forms like `ﺍﻟﺴﻼﻡ`. Prices are written `١٢٫٥` in one row and `12.5` in the next. Plain `LIKE` treats all of these as different words. Postgres's built-in Arabic full-text search already handles some of them, but it still misses others, like `ى` / `ي`, so the result can still be "no results".
 
 `arabic-search` is one SQL file of plain functions (no extension to compile, nothing to pay for) that fixes this. The same rules are also published for JavaScript/TypeScript and Python, generated from one file, so your app and your database always agree.
+
+## What it adds over Postgres's own Arabic search
+
+Postgres ships an `arabic` text search configuration. Tested on PostgreSQL 16, comparing `to_tsvector('arabic', …) @@ websearch_to_tsquery('arabic', …)` with this package:
+
+| Stored text / what someone typed | Postgres `arabic` | arabic-search |
+| --- | --- | --- |
+| `الأمل` / `الامل`, `مدرسة` / `مدرسه` | matches | matches |
+| tashkeel, tatweel, PDF presentation forms, `١٢٣` / `123` | matches | matches |
+| `مستشفى` / `مستشفي`, `القرآن` / `القران`, `ٱلرحمن` / `الرحمن` | no match | matches |
+| `مسؤول` / `مسئول`, `شؤون` / `شئون`, `شيء` / `شئ` | no match | matches |
+| Persian `ک` `ی` and digits `۱۲۳`, decimal `١٢٫٥` / `12.5` | no match | matches |
+| a zero-width non-joiner inside a word | no match | matches |
+| `مطاعم في القاهرة` typed, stored text has no `في` | no match | matches |
+| quoted phrase `"مدرسة في القاهرة"` | matches | no match yet ([#2](https://github.com/Sherifelshryf/arabic-search/issues/2)) |
+
+Plain `LIKE` matched none of these pairs except identical text.
 
 ## What it folds together
 
@@ -116,6 +133,8 @@ normalize_arabic("مُسْتَشْفَى الأمل")   # "مستشفي الام
 ## Known limits
 
 - `على` and the name `علي` become the same word. That is why `على` is not in the stopword list.
+- A quoted phrase that contains a stopword, like `"مدرسة في القاهرة"`, does not find that exact text yet, while Postgres's own `arabic` search does ([#2](https://github.com/Sherifelshryf/arabic-search/issues/2)).
+- A stopword with punctuation attached, like `في،`, is not dropped from the query ([#1](https://github.com/Sherifelshryf/arabic-search/issues/1)).
 - Broken plurals are not stemmed by Postgres's `arabic` stemmer, so `مطاعم` does not find `مطعم`. Use prefix or trigram search when that matters.
 - Only ASCII letters are lower-cased, so every language gives exactly the same result.
 - After updating to a new version, rebuild indexes that use these functions (`REINDEX`), because normalized text can change between versions.
