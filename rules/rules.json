@@ -166,9 +166,12 @@
       "to": "0022",
       "from": [
         "00AB",
-        "00BB"
+        "00BB",
+        "201C",
+        "201D",
+        "201E"
       ],
-      "why": "Arabic-style quote marks -> plain double quote"
+      "why": "Arabic-style and curly quote marks -> plain double quote"
     }
   ],
   "tashkeel": [

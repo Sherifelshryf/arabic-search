@@ -7,6 +7,12 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 ### Added
 - Plurals add-on: `sql/arabic_search_plurals.sql` and `arabic_plural_tsquery`, so `مطاعم` finds `مطعم` and the other way round. Optional, and it doesn't change existing indexes. Word list by @kareemkhaalil (#12).
 
+### Fixed
+- Curly double quotes (“ ”, „) now work for exact phrase search, like straight quotes and « » (#9).
+
+### Changed
+- Normalized text changes for text containing curly double quotes, so rebuild indexes that use `arabic_normalize`, `arabic_tsvector` or the trigram recipe after updating (`REINDEX INDEX your_index;`).
+
 ## 0.3.0 (2026-12-22)
 
 ### Upgrading
