@@ -4,6 +4,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+### Added
+- Plurals add-on: `sql/arabic_search_plurals.sql` and `arabic_plural_tsquery`, so `مطاعم` finds `مطعم` and the other way round. Optional, and it doesn't change existing indexes. Word list by @kareemkhaalil (#12).
+
 ## 0.3.0 (2026-12-22)
 
 ### Upgrading

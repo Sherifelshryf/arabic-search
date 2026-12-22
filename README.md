@@ -116,6 +116,36 @@ SELECT id, name FROM places
 WHERE name_search @@ arabic_tsquery('مستشفي الامل');
 ```
 
+### Plurals (optional)
+
+Postgres's stemmer doesn't know broken plurals, so `مطاعم` doesn't find `مطعم`. The plurals add-on fixes that with a list of singular and plural pairs. It only changes the query, so your data and indexes stay as they are.
+
+```bash
+psql -d yourdb -f sql/arabic_search_plurals.sql   # after sql/arabic_search.sql
+```
+
+Then use `arabic_plural_tsquery` where you used `arabic_tsquery`, with the same index:
+
+```sql
+SELECT id, name FROM places
+WHERE arabic_tsvector(name) @@ arabic_plural_tsquery('مطاعم القاهرة');
+--  1 | مطعم القاهرة
+--  2 | مطاعم القاهرة الكبرى
+```
+
+Add your own words any time:
+
+```sql
+INSERT INTO arabic_search_plurals VALUES ('دكان', 'دكاكين');
+```
+
+- It works on whole words, phrases, `-` and `or`. Search as you type (`arabic_prefix_tsquery`) is not expanded.
+- A word only finds the other words in its own pairs. `شيخ` finds `شيوخ` and `مشايخ`, but `شيوخ` and `مشايخ` don't find each other unless you add that pair too.
+- Words from the same root can match each other, with or without the add-on, because Postgres's stemmer gives them the same stem. For example `مكتب` already finds `مكتبة`, and `صيدلي` finds `صيدلية`.
+- When two pairs share a stem, a word with that stem finds both pairs. For example `مكتب` and `مكتبة` already share a stem in Postgres, so `مكتبة` also finds `مكاتب`. `SELECT * FROM arabic_search_plurals` shows the stems of each pair.
+- `arabic_plural_tsquery` is `STABLE`, not `IMMUTABLE`, because it reads the list. That's fine in a `WHERE` clause, but don't use it inside an index.
+- After updating `sql/arabic_search.sql`, run `sql/arabic_search_plurals.sql` again. It keeps the words you added.
+
 ## Functions
 
 | Function | Returns |
@@ -155,7 +185,7 @@ normalize_arabic("مُسْتَشْفَى الأمل")   # "مستشفي الام
 ## Known limits
 
 - `على` and the name `علي` become the same word. That is why `على` is not in the stopword list.
-- Broken plurals are not stemmed by Postgres's `arabic` stemmer, so `مطاعم` does not find `مطعم`. Use prefix or trigram search when that matters.
+- Broken plurals are not stemmed by Postgres's `arabic` stemmer, so `مطاعم` does not find `مطعم`. The [plurals add-on](#plurals-optional) covers the words in its list.
 - Only ASCII letters are lower-cased, so every language gives exactly the same result.
 - After updating to a new version, rebuild indexes that use these functions (`REINDEX`), because normalized text can change between versions. If you store the result in a column, refresh it too: `UPDATE places SET name = name;`.
 
@@ -168,6 +198,8 @@ python3 scripts/generate.py
 ```
 
 This rewrites `sql/arabic_search.sql` and the rule tables for JavaScript and Python, so they can never drift apart.
+
+The plurals list is `rules/synonyms.csv`: one `singular,plural` pair per line, no header. The same command turns it into `sql/arabic_search_plurals.sql`.
 
 ## Tests
 

@@ -20,12 +20,15 @@ Everything you need is free: Git, Python, Node.js and PostgreSQL. You don't need
 rules/rules.json        the rules: the one file you edit to change how text is normalized
 scripts/generate.py     turns rules.json into the SQL file and the JS/Python rule tables
 sql/arabic_search.sql   GENERATED: the install file people run on their database
+rules/synonyms.csv      the plurals list: one singular,plural pair per line
+sql/arabic_search_plurals.sql   GENERATED from synonyms.csv: the optional plurals add-on
 js/src/index.ts         the JavaScript/TypeScript helper (hand-written)
 js/src/rules.generated.ts      GENERATED
 python/arabic_search/__init__.py   the Python helper (hand-written)
 python/arabic_search/_rules.py     GENERATED
 tests/cases.json        shared test cases: SQL, JavaScript and Python must all give these results
 tests/search_test.sql   end-to-end search checks inside Postgres
+tests/plurals_test.sql  checks for the plurals add-on
 scripts/test.sh         runs every test
 ```
 
@@ -39,7 +42,7 @@ cd arabic-search
 python3 scripts/generate.py
 ```
 
-The generator prints a line like `generated v0.3.0: 49 mapped chars, 106 deleted chars, 39 stopwords`. If `git status` then shows no changes, your copy is in sync.
+The generator prints a line like `generated v0.3.0: 49 mapped chars, 106 deleted chars, 39 stopwords, 126 plural pairs`. If `git status` then shows no changes, your copy is in sync.
 
 ## Run the tests
 

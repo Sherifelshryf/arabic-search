@@ -16,6 +16,8 @@ trap 'psql $CONN -X -q -c "DROP DATABASE IF EXISTS $DB"' EXIT
 psql $CONN -d "$DB" -X -q -v ON_ERROR_STOP=1 -f "$ROOT/sql/arabic_search.sql"
 python3 -I "$ROOT/tests/run_sql_cases.py" "$CONN -d $DB"
 psql $CONN -d "$DB" -X -v ON_ERROR_STOP=1 -f "$ROOT/tests/search_test.sql" 2>&1 | grep -E "ok |skip|FAIL|passed"
+psql $CONN -d "$DB" -X -q -v ON_ERROR_STOP=1 -f "$ROOT/sql/arabic_search_plurals.sql"
+psql $CONN -d "$DB" -X -v ON_ERROR_STOP=1 -f "$ROOT/tests/plurals_test.sql" 2>&1 | grep -E "ok |skip|FAIL|passed"
 psql $CONN -d "$DB" -X -q -v ON_ERROR_STOP=1 -f "$ROOT/sql/uninstall.sql"
 
 python3 -I "$ROOT/python/test_cases.py"
