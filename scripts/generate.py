@@ -12,6 +12,9 @@ import unicodedata
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 RULES = json.loads((ROOT / "rules" / "rules.json").read_text(encoding="utf-8"))
 VERSION = RULES["version"]
+# Match only normalized punctuation at the edges of a stopword.
+# Quotes and hyphens are query syntax, not part of this set.
+STOPWORD_EDGE_PUNCTUATION = ",.;:!?()[]{}"
 
 
 def ch(hexcode: str) -> str:
@@ -145,7 +148,7 @@ AS $fn$
   FROM pg_catalog.unnest(pg_catalog.string_to_array(arabic_normalize(query), ' '))
        WITH ORDINALITY AS t(w, n)
   WHERE w <> ''
-    AND NOT (w = ANY ({sql_stop}))
+    AND NOT (pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION)}) = ANY ({sql_stop}))
 $fn$;
 
 -- 4. arabic_tsvector(text [, config]): what you index for full-text search.
@@ -229,6 +232,7 @@ ts = [
     f"export const MAP_TO = {js_str(map_to)};",
     f"export const DELETE_CHARS = {js_str(''.join(DELETE))};",
     f"export const STRIP_CHARS = {js_str(''.join(STRIP))};",
+    f"export const STOPWORD_EDGE_PUNCTUATION = {js_str(STOPWORD_EDGE_PUNCTUATION)};",
     "export const STOPWORDS: readonly string[] = [" + ", ".join(js_str(w) for w in STOPWORDS) + "];",
     "export const CONTEXT: ReadonlyArray<readonly [string, string]> = [" + ", ".join("[" + js_str(p) + ", " + js_str(r) + "]" for p, r in CONTEXT) + "];",
     "",
@@ -248,6 +252,7 @@ py = [
     f"MAP_TO = {py_str(map_to)}",
     f"DELETE_CHARS = {py_str(''.join(DELETE))}",
     f"STRIP_CHARS = {py_str(''.join(STRIP))}",
+    f"STOPWORD_EDGE_PUNCTUATION = {py_str(STOPWORD_EDGE_PUNCTUATION)}",
     "STOPWORDS = frozenset([" + ", ".join(py_str(w) for w in STOPWORDS) + "])",
     "CONTEXT = (" + "".join("(" + py_str(p) + ", " + py_str(r) + "), " for p, r in CONTEXT) + ")",
     "",

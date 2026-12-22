@@ -6,7 +6,7 @@ Use normalize_arabic() on both stored text and the user's query.
 import re
 import unicodedata
 
-from ._rules import CONTEXT, DELETE_CHARS, MAP_FROM, MAP_TO, RULES_VERSION, STOPWORDS, STRIP_CHARS
+from ._rules import CONTEXT, DELETE_CHARS, MAP_FROM, MAP_TO, RULES_VERSION, STOPWORD_EDGE_PUNCTUATION, STOPWORDS, STRIP_CHARS
 
 __all__ = ["normalize_arabic", "strip_tashkeel", "search_terms", "STOPWORDS", "RULES_VERSION"]
 
@@ -35,4 +35,7 @@ def strip_tashkeel(text: str) -> str:
 
 def search_terms(query: str) -> list[str]:
     """Normalized query words with common Arabic and Egyptian stopwords removed."""
-    return [w for w in normalize_arabic(query).split(" ") if w and w not in STOPWORDS]
+    return [
+        w for w in normalize_arabic(query).split(" ")
+        if w and w.strip(STOPWORD_EDGE_PUNCTUATION) not in STOPWORDS
+    ]

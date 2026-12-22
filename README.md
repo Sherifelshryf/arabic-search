@@ -134,7 +134,6 @@ normalize_arabic("مُسْتَشْفَى الأمل")   # "مستشفي الام
 
 - `على` and the name `علي` become the same word. That is why `على` is not in the stopword list.
 - A quoted phrase that contains a stopword, like `"مدرسة في القاهرة"`, does not find that exact text yet, while Postgres's own `arabic` search does ([#2](https://github.com/Sherifelshryf/arabic-search/issues/2)).
-- A stopword with punctuation attached, like `في،`, is not dropped from the query ([#1](https://github.com/Sherifelshryf/arabic-search/issues/1)).
 - Broken plurals are not stemmed by Postgres's `arabic` stemmer, so `مطاعم` does not find `مطعم`. Use prefix or trigram search when that matters.
 - Only ASCII letters are lower-cased, so every language gives exactly the same result.
 - After updating to a new version, rebuild indexes that use these functions (`REINDEX`), because normalized text can change between versions.
