@@ -4,6 +4,12 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+### Fixed
+- Curly double quotes (“ ”, „) now work for exact phrase search, like straight quotes and « » (#9).
+
+### Changed
+- Normalized text changes for text containing curly double quotes, so rebuild indexes that use `arabic_normalize`, `arabic_tsvector` or the trigram recipe after updating (`REINDEX INDEX your_index;`).
+
 ## 0.3.0 (2026-12-22)
 
 ### Upgrading
