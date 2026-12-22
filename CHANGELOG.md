@@ -1,0 +1,21 @@
+# Changelog
+
+All notable changes to this project are listed here. Versions follow [Semantic Versioning](https://semver.org/).
+
+## 0.1.0 (2026-12-22)
+
+First release.
+
+### Added
+- `sql/arabic_search.sql`: plain SQL functions for any PostgreSQL 13+ database (UTF8), no extension needed:
+  `arabic_normalize`, `arabic_strip_tashkeel`, `arabic_search_terms`, `arabic_tsvector`, `arabic_tsquery`, `arabic_prefix_tsquery`.
+- Folds hamza and madda forms of alef, alef maqsura, teh marbuta, hamza seats, Persian letters, Arabic-Indic and Persian digits, Arabic punctuation; removes tashkeel, tatweel and invisible marks; fixes PDF presentation forms (NFKC).
+- Full-text search with Postgres's built-in `arabic` stemmer, web-search syntax, Arabic and Egyptian stopwords, and search-as-you-type.
+- Works with `pg_trgm` for typo-tolerant search.
+- JavaScript/TypeScript and Python helpers with exactly the same rules, generated from `rules/rules.json`.
+- Shared test cases for SQL, JavaScript and Python, end-to-end search tests, and CI on PostgreSQL 13, 14, 15, 16 and 17.
+
+### Known limits
+- `مسؤول` and `مسئول` do not match each other yet.
+- `على` and the name `علي` normalize to the same word.
+- Broken plurals (`مطاعم` / `مطعم`) are not stemmed together.

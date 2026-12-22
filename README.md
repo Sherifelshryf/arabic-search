@@ -91,7 +91,7 @@ All functions are `IMMUTABLE`, `STRICT` and `PARALLEL SAFE`, so they can be used
 
 ## JavaScript / TypeScript
 
-Same rules, no dependencies, works in the browser, Node, Deno, Bun and edge runtimes.
+Same rules, no dependencies, works in the browser, Node, Deno, Bun and edge runtimes. It is not on npm yet: copy `js/src` into your project for now.
 
 ```ts
 import { normalizeArabic, stripTashkeel, searchTerms } from "arabic-search";
@@ -103,6 +103,8 @@ searchTerms("مطاعم في القاهرة");          // ["مطاعم", "ال�
 Use it on both your data and the query before handing them to Fuse.js, MiniSearch or any client-side filter.
 
 ## Python
+
+Not on PyPI yet: copy `python/arabic_search` into your project for now.
 
 ```python
 from arabic_search import normalize_arabic, search_terms
