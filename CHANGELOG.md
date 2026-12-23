@@ -4,6 +4,10 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+### Fixed
+- `npm pack` now ships the built code, a README and the license, instead of an empty package (#16).
+- `pip install ./python` works (#17).
+
 ## 0.4.0 (2026-12-22)
 
 ### Upgrading

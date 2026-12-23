@@ -176,7 +176,11 @@ Use it on both your data and the query before handing them to Fuse.js, MiniSearc
 
 ## Python
 
-Not on PyPI yet: copy `python/arabic_search` into your project for now.
+Not on PyPI yet. Until then, install it from GitHub:
+
+```bash
+pip install "git+https://github.com/Sherifelshryf/arabic-search#subdirectory=python"
+```
 
 ```python
 from arabic_search import normalize_arabic, search_terms

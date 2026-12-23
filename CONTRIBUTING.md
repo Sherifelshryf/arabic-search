@@ -70,6 +70,7 @@ You can also run one part at a time:
 python3 python/test_cases.py                         # Python only, no database needed
 cd js && npm install && npm test                     # JavaScript only, no database needed
 python3 tests/run_sql_cases.py "-h localhost -U postgres -d yourdb"   # SQL cases, after installing sql/arabic_search.sql
+bash scripts/test_packages.sh                         # builds and installs both packages, no database needed
 ```
 
 GitHub runs the same tests on PostgreSQL 13, 14, 15, 16 and 17 for every pull request.
