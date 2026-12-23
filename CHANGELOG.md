@@ -4,6 +4,11 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+## 0.4.1 (2026-12-23)
+
+### Upgrading
+- Nothing to run in your database. The search rules and SQL functions are the same as in 0.4.0.
+
 ### Fixed
 - `npm pack` now ships the built code, a README and the license, instead of an empty package (#16).
 - `pip install ./python` works (#17).
