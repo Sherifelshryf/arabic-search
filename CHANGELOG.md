@@ -4,6 +4,9 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+### Added
+- Arabic README (`README.ar.md`), linked from `README.md` (#11).
+
 ## 0.4.1 (2026-12-23)
 
 ### Upgrading
