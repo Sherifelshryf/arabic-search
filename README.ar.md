@@ -168,7 +168,11 @@ INSERT INTO arabic_search_plurals VALUES ('دكان', 'دكاكين');
 
 ## JavaScript / TypeScript
 
-القواعد نفسها، بلا اعتماديات، وتعمل في المتصفح وNode وDeno وBun وبيئات edge. ليست على npm بعد: انسخ `js/src` إلى مشروعك مؤقتًا.
+القواعد نفسها، بلا اعتماديات، وتعمل في المتصفح وNode وDeno وBun وبيئات edge.
+
+```bash
+npm install arabic-search
+```
 
 ```ts
 import { normalizeArabic, stripTashkeel, searchTerms } from "arabic-search";
@@ -182,10 +186,8 @@ searchTerms("مطاعم في القاهرة");          // ["مطاعم", "ال�
 
 ## Python
 
-ليست على PyPI بعد. وحتى ذلك الحين ثبّتها من GitHub:
-
 ```bash
-pip install "git+https://github.com/Sherifelshryf/arabic-search#subdirectory=python"
+pip install arabic-search
 ```
 
 ```python

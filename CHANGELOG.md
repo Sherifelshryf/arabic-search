@@ -6,6 +6,7 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ### Added
 - Arabic README (`README.ar.md`), linked from `README.md` (#11).
+- The JavaScript and Python packages are on npm and PyPI: `npm install arabic-search`, `pip install arabic-search`.
 
 ## 0.4.1 (2026-12-23)
 

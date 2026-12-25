@@ -165,7 +165,11 @@ All functions are `IMMUTABLE`, `STRICT` and `PARALLEL SAFE`, so they can be used
 
 ## JavaScript / TypeScript
 
-Same rules, no dependencies, works in the browser, Node, Deno, Bun and edge runtimes. It is not on npm yet: copy `js/src` into your project for now.
+Same rules, no dependencies, works in the browser, Node, Deno, Bun and edge runtimes.
+
+```bash
+npm install arabic-search
+```
 
 ```ts
 import { normalizeArabic, stripTashkeel, searchTerms } from "arabic-search";
@@ -178,10 +182,8 @@ Use it on both your data and the query before handing them to Fuse.js, MiniSearc
 
 ## Python
 
-Not on PyPI yet. Until then, install it from GitHub:
-
 ```bash
-pip install "git+https://github.com/Sherifelshryf/arabic-search#subdirectory=python"
+pip install arabic-search
 ```
 
 ```python
