@@ -172,6 +172,20 @@
         "201E"
       ],
       "why": "Arabic-style and curly quote marks -> plain double quote"
+    },
+    {
+      "to": "0641",
+      "from": [
+        "06A4"
+      ],
+      "why": "ڤ (ve, used for foreign v sounds) -> ف"
+    },
+    {
+      "to": "0628",
+      "from": [
+        "067E"
+      ],
+      "why": "پ (pe, used for foreign p sounds) -> ب"
     }
   ],
   "tashkeel": [
