@@ -52,6 +52,8 @@ SELECT pg_temp.expect('phrase search', arabic_tsquery('"الطبخ المصري"
 SELECT pg_temp.expect('OR search', arabic_tsquery('صيدليه or مكتبه'), '{4,6}');
 SELECT pg_temp.expect('exclude with minus', arabic_tsquery('مستشفي -التخصصي'), '{}');
 SELECT pg_temp.expect('prefix: search as you type', arabic_prefix_tsquery('المدر'), '{2}');
+SELECT pg_temp.expect('prefix: article alone', arabic_prefix_tsquery('ال'), '{}');
+SELECT pg_temp.expect('prefix: article + one letter finds the pharmacy', arabic_prefix_tsquery('الص'), '{6}');
 SELECT pg_temp.expect('prefix: article + short fragment', arabic_prefix_tsquery('الإسك'), '{10}');
 SELECT pg_temp.expect('prefix: two words', arabic_prefix_tsquery('مستشف الام'), '{1}');
 SELECT pg_temp.expect('prefix: English', arabic_prefix_tsquery('ipho'), '{5}');

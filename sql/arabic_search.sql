@@ -107,7 +107,7 @@ AS $fn$
            pg_catalog.string_agg(
              '(' || pg_catalog.quote_literal(w) || ':* | '
                  || pg_catalog.quote_literal(
-                      CASE WHEN pg_catalog.length(bare) >= 2 THEN bare ELSE w END)
+                      CASE WHEN bare <> '' THEN bare ELSE w END)
                  || ':*)',
              ' & ' ORDER BY n))
   FROM (

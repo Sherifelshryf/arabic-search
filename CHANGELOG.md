@@ -4,6 +4,12 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
+### Upgrading
+- Run `sql/arabic_search.sql` again. Only the prefix query changed, so existing indexes need no rebuild.
+
+### Fixed
+- `arabic_prefix_tsquery` now finds `الصيدلية` as soon as you type `الص` (#22).
+
 ### Added
 - Arabic README (`README.ar.md`), linked from `README.md` (#11).
 - The JavaScript and Python packages are on npm and PyPI: `npm install arabic-search`, `pip install arabic-search`.
