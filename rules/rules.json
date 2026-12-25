@@ -1,6 +1,6 @@
 {
   "_comment": "Single source of truth for the normalization rules. Run scripts/generate.py after editing. Code points are hex.",
-  "version": "0.4.1",
+  "version": "0.5.0",
   "map": [
     {
       "to": "0627",

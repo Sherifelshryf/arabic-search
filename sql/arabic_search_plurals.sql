@@ -1,4 +1,4 @@
--- arabic-search 0.4.1: plurals add-on (optional).
+-- arabic-search 0.5.0: plurals add-on (optional).
 -- Lets a search for مطاعم also find مطعم, and the other way round.
 -- Install sql/arabic_search.sql first, then:   psql -d yourdb -f arabic_search_plurals.sql
 --

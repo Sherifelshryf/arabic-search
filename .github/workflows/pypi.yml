@@ -7,7 +7,7 @@ on:
       tag:
         description: Release tag to upload
         required: true
-        default: v0.4.1
+        default: v0.5.0
 jobs:
   build:
     runs-on: ubuntu-latest

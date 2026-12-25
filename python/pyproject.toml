@@ -1,8 +1,8 @@
 [project]
 name = "arabic-search"
-version = "0.4.1"
+version = "0.5.0"
 description = "Arabic search normalization that matches the arabic-search SQL functions for Postgres."
-license = { text = "MIT" }
+license = "MIT"
 requires-python = ">=3.9"
 readme = "README.md"
 
@@ -10,7 +10,7 @@ readme = "README.md"
 Homepage = "https://github.com/Sherifelshryf/arabic-search"
 
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [tool.setuptools]

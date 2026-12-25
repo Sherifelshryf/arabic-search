@@ -42,6 +42,7 @@ Plain `LIKE` matched none of these pairs except identical text.
 | `٠١٢٣` `۰۱۲۳` | `0123` | Arabic-Indic and Persian digits |
 | `، ؛ ؟ ٪ ٫ « »` | `, ; ? % . " "` | Arabic punctuation |
 | `ک ی` | `ك ي` | Persian keheh and yeh |
+| `ڤ پ` | `ف ب` | letters for foreign v and p sounds, so `فيديو` finds `ڤيديو` |
 | invisible marks, extra spaces | removed / one space | zero-width and direction marks, tabs, newlines |
 | `iPhone` | `iphone` | ASCII letters lower-cased |
 
@@ -72,7 +73,7 @@ WHERE arabic_tsvector(name) @@ arabic_tsquery('مستشفي الامل')
 ORDER BY ts_rank(arabic_tsvector(name), arabic_tsquery('مستشفي الامل')) DESC;
 ```
 
-`arabic_tsquery` understands web-search syntax (`"exact phrase"`, `or`, `-exclude`) and drops common Arabic and Egyptian stopwords only outside quoted phrases, so `مطاعم في القاهرة` doesn't require the word `في`. It uses Postgres's built-in `arabic` stemmer. For mixed Arabic and English text without stemming, pass `'simple'` as the second argument to both `arabic_tsvector` and `arabic_tsquery`.
+`arabic_tsquery` understands web-search syntax (`"exact phrase"`, `or`, `-exclude`) and drops common Arabic stopwords, including Egyptian, Levantine, Gulf and Moroccan ones, only outside quoted phrases, so `مطاعم في القاهرة` doesn't require the word `في`. It uses Postgres's built-in `arabic` stemmer. For mixed Arabic and English text without stemming, pass `'simple'` as the second argument to both `arabic_tsvector` and `arabic_tsquery`.
 
 ### Search as you type
 

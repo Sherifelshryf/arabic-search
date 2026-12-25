@@ -4,16 +4,24 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 
 ## Unreleased
 
-### Upgrading
-- Run `sql/arabic_search.sql` again. Only the prefix query changed, so existing indexes need no rebuild.
+## 0.5.0 (2026-12-26)
 
-### Fixed
-- `arabic_prefix_tsquery` now finds `الصيدلية` as soon as you type `الص` (#22).
+### Upgrading
+- Run `sql/arabic_search.sql` again. If you use the plurals add-on, run `sql/arabic_search_plurals.sql` again after it.
+- If your text has `ڤ` or `پ`, rebuild the indexes that use `arabic_tsvector` or `arabic_normalize` (`REINDEX INDEX your_index;`). If you store their result in a column, refresh it too (`UPDATE places SET name = name;` for a generated column). Until then, searches for words with these letters miss rows, even ones 0.4.1 found.
+- If your text has neither letter, there is nothing to rebuild. The other changes only affect the query.
+- JavaScript and Python: if you saved normalized text that had `ڤ` or `پ`, normalize it again.
 
 ### Added
-- Arabic README (`README.ar.md`), linked from `README.md` (#11).
+- `ڤ` now matches `ف` and `پ` matches `ب`, so `فيديو` finds `ڤيديو` and `بيتزا` finds `پيتزا` (#10, #31, thanks @mohmad-dev).
+- Moroccan, Levantine and Gulf stopwords such as `ديال`, `شو`, `وين` and `الحين`, so `وين مطعم` finds `مطعم` (#29, #30, thanks @mohmad-dev). Like the other stopwords, they are ignored while typing too: `شو` alone finds nothing, `شور` finds `شوربة`.
+- Arabic README (`README.ar.md`), linked from `README.md` (#11, #21, thanks @zeyadsleem).
+- README: how to highlight the words that matched, keeping the stored spelling (#27, #33, thanks @zeyadsleem).
 - The JavaScript and Python packages are on npm and PyPI: `npm install arabic-search`, `pip install arabic-search`.
-- README: how to highlight the words that matched, keeping the stored spelling (#27).
+
+### Fixed
+- `arabic_prefix_tsquery` now finds `الصيدلية` as soon as you type `الص` (#22, #32, thanks @jeremyjpj0916).
+- The Python package no longer uses a license setting that setuptools stops supporting in February 2027.
 
 ## 0.4.1 (2026-12-23)
 

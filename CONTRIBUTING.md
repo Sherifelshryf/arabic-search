@@ -42,7 +42,7 @@ cd arabic-search
 python3 scripts/generate.py
 ```
 
-The generator prints a line like `generated v0.4.1: 52 mapped chars, 106 deleted chars, 39 stopwords, 126 plural pairs`. If `git status` then shows no changes, your copy is in sync.
+The generator prints a line like `generated v0.5.0: 54 mapped chars, 106 deleted chars, 58 stopwords, 126 plural pairs`. If `git status` then shows no changes, your copy is in sync.
 
 ## Run the tests
 
