@@ -1,5 +1,7 @@
 # arabic-search
 
+[العربية](README.ar.md)
+
 Arabic search that just works in PostgreSQL, with matching helpers for JavaScript/TypeScript and Python.
 
 People type Arabic in many ways. A user searches for `مستشفي الامل` and your database has `مستشفى الأمل`. Someone pastes text from a PDF, and it is full of presentation forms like `ﺍﻟﺴﻼﻡ`. Prices are written `١٢٫٥` in one row and `12.5` in the next. Plain `LIKE` treats all of these as different words. Postgres's built-in Arabic full-text search already handles some of them, but it still misses others, like `ى` / `ي`, so the result can still be "no results".
