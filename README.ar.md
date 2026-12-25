@@ -81,6 +81,29 @@ SELECT id, name FROM places
 WHERE arabic_tsvector(name) @@ arabic_prefix_tsquery('المدر');   -- يجد المدرسة
 ```
 
+### إبراز الكلمات المطابقة
+
+دالة `ts_headline` في Postgres لا تعرف قواعد الإملاء هذه، فالبحث عن `مستشفي الامل` يجعل `الأمل` عريضة ويُغفل `مستشفى`. قسّم النص المخزّن إلى كلمات بدلًا من ذلك، واجعل كل كلمة يشارك `arabic_tsvector` الخاص بها كلمةً مع الاستعلام عريضة. هكذا يرى الناس الإملاء كما خُزّن تمامًا:
+
+```sql
+WITH terms AS (
+  SELECT array_agg(replace(m[1], '''''', '''')) AS t
+  FROM regexp_matches(arabic_tsquery('مستشفي الامل')::text,
+                      '''((?:[^'']|'''')+)''', 'g') AS m
+)
+SELECT string_agg(
+         CASE WHEN coalesce(tsvector_to_array(arabic_tsvector(w.word)) && terms.t, false)
+              THEN '<b>' || w.word || '</b>'
+              ELSE w.word END,
+         ' ' ORDER BY w.n) AS highlighted
+FROM terms,
+     regexp_split_to_table('مستشفى الأمل التخصصي', '\s+')
+       WITH ORDINALITY AS w(word, n);
+-- <b>مستشفى</b> <b>الأمل</b> التخصصي
+```
+
+في جدول حقيقي، استبدل النص الحرفي بعمودك والاستعلام الحرفي بما كتبه المستخدم، ومرّره كمعامل (`arabic_tsquery($1)`). وهرّب كل كلمة قبل أن تصل إلى صفحة ويب، حتى لا يضيف النص المخزّن HTML خاصًا به؛ وحدها وسوم `<b>` التي تضيفها يجب أن تصل إلى الصفحة.
+
 ### الأخطاء الإملائية (اختياري، يحتاج إضافة `pg_trgm` المجانية)
 
 ```sql
