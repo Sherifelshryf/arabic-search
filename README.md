@@ -81,6 +81,29 @@ SELECT id, name FROM places
 WHERE arabic_tsvector(name) @@ arabic_prefix_tsquery('المدر');   -- finds المدرسة
 ```
 
+### Highlight the words that matched
+
+Postgres's `ts_headline` doesn't know these spelling rules, so searching `مستشفي الامل` bolds `الأمل` but misses `مستشفى`. Split the stored text into words instead, and bold each word whose `arabic_tsvector` shares a word with the query. The spelling people see stays the spelling that was stored:
+
+```sql
+WITH terms AS (
+  SELECT array_agg(replace(m[1], '''''', '''')) AS t
+  FROM regexp_matches(arabic_tsquery('مستشفي الامل')::text,
+                      '''((?:[^'']|'''')+)''', 'g') AS m
+)
+SELECT string_agg(
+         CASE WHEN coalesce(tsvector_to_array(arabic_tsvector(w.word)) && terms.t, false)
+              THEN '<b>' || w.word || '</b>'
+              ELSE w.word END,
+         ' ' ORDER BY w.n) AS highlighted
+FROM terms,
+     regexp_split_to_table('مستشفى الأمل التخصصي', '\s+')
+       WITH ORDINALITY AS w(word, n);
+-- <b>مستشفى</b> <b>الأمل</b> التخصصي
+```
+
+In a real table, replace the literal text with your column and the literal query with what the user typed, passed as a parameter (`arabic_tsquery($1)`). Escape each word before it goes into a web page, so stored text can't add its own HTML; only the `<b>` tags you add should reach the page.
+
 ### Typos (optional, needs the free `pg_trgm` extension)
 
 ```sql
