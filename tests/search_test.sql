@@ -286,6 +286,7 @@ SELECT pg_temp.expect('or before a stopword is dropped', arabic_tsquery('مطع�
 SELECT pg_temp.expect('trailing or is dropped', arabic_tsquery('مطعم or'), '{23,140}');
 SELECT pg_temp.expect('or after a stopword is dropped', arabic_tsquery('في or مطعم'), '{23,140}');
 SELECT pg_temp.expect('double or from a stopword between them', arabic_tsquery('مطعم or من or كافيه'), '{23,140,141}');
+SELECT pg_temp.expect('double or with punctuation between them', arabic_tsquery('مطعم or ( or كافيه'), '{23,140,141}');
 SELECT pg_temp.expect('quoted or stays in the phrase', arabic_tsquery('"this or that"'), '{142}');
 DO $$ BEGIN
   IF arabic_tsquery('or') IS NOT NULL THEN RAISE EXCEPTION 'FAIL lone or query should be NULL'; END IF;

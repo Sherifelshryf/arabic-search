@@ -94,8 +94,11 @@ AS $fn$
     WHERE w <> ''
   ), kept AS (
     SELECT w, n, earlier_quotes,
-           pg_catalog.lag(w) OVER (ORDER BY n) AS prev_w,
-           pg_catalog.lag(earlier_quotes) OVER (ORDER BY n) AS prev_earlier_quotes,
+           -- Previous meaningful token (punctuation-only tokens skipped, so
+           -- "or ( or" still counts as two "or"s in a row).
+           pg_catalog.max(n) FILTER (
+             WHERE pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D\0022\002D\002F') <> '')
+             OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prev_n,
            -- Is there a searchable word (not a dangling "or", not punctuation)
            -- before / after this token, once stopwords are gone?
            pg_catalog.bool_or(NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0)
@@ -109,13 +112,14 @@ AS $fn$
        OR pg_catalog.strpos(w, '"') > 0
        OR NOT (pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D') = ANY (ARRAY[U&'\0641\064A', U&'\0645\0646', U&'\0627\0644\064A', U&'\0639\0646', U&'\0645\0639', U&'\0627\0648', U&'\062B\0645', U&'\0648', U&'\0627\0646', U&'\0627\0646\0647', U&'\0642\062F', U&'\0647\0644', U&'\0643\0644', U&'\0628\064A\0646', U&'\0639\0646\062F', U&'\062D\062A\064A', U&'\0627\0630\0627', U&'\0643\0645\0627', U&'\0645\0646\0630', U&'\0644\062F\064A', U&'\0647\0630\0627', U&'\0647\0630\0647', U&'\0630\0644\0643', U&'\062A\0644\0643', U&'\0627\0644\062A\064A', U&'\0627\0644\0630\064A', U&'\0627\0644\0630\064A\0646', U&'\0647\0648', U&'\0647\064A', U&'\0647\0645', U&'\0627\0644\0644\064A', U&'\062F\0647', U&'\062F\064A', U&'\062F\0648\0644', U&'\0639\0634\0627\0646', U&'\0639\0644\0634\0627\0646', U&'\0628\062A\0627\0639', U&'\0628\062A\0627\0639\0647', U&'\0628\062A\0627\0639\062A', U&'\0628\062A\0648\0639', U&'\0628\062A\0627\0639\064A', U&'\0628\062A\0627\0639\0643', U&'\0628\062A\0627\0639\0646\0627', U&'\062F\064A\0627\0644', U&'\062F\064A\0627\0644\064A', U&'\062F\064A\0627\0644\0643', U&'\062F\064A\0627\0644\0646\0627', U&'\062A\0628\0639', U&'\062A\0628\0639\064A', U&'\062A\0628\0639\0643', U&'\062A\0628\0639\0646\0627', U&'\0634\0648', U&'\0644\064A\0634', U&'\0639\0644\0627\0634', U&'\0643\064A\0641\0627\0634', U&'\062F\0627\0628\0627', U&'\0634\0646\0648', U&'\0627\0644\062D\064A\0646', U&'\0647\0644\0642', U&'\0645\0634\0627\0646', U&'\0648\064A\0646', U&'\0641\064A\0646', U&'\0627\064A\0646', U&'\0643\064A\0641', U&'\0644\0645\0627\0630\0627', U&'\0644\064A\0647', U&'\0627\0632\0627\064A']::text[]))
   ), typed AS (
-    SELECT pg_catalog.string_agg(w, ' ' ORDER BY n) AS txt
+    SELECT pg_catalog.string_agg(kept.w, ' ' ORDER BY kept.n) AS txt
     FROM kept
-    WHERE NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0
-               AND (NOT coalesce(word_before, false)
-                    OR NOT coalesce(word_after, false)
-                    OR (prev_w = 'or' AND coalesce(prev_earlier_quotes, 0) % 2 = 0)))
-    HAVING pg_catalog.bool_or(pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D\0022\002D') <> '')
+    LEFT JOIN kept prev ON prev.n = kept.prev_n
+    WHERE NOT (kept.w = 'or' AND coalesce(kept.earlier_quotes, 0) % 2 = 0
+               AND (NOT coalesce(kept.word_before, false)
+                    OR NOT coalesce(kept.word_after, false)
+                    OR (prev.w = 'or' AND coalesce(prev.earlier_quotes, 0) % 2 = 0)))
+    HAVING pg_catalog.bool_or(pg_catalog.btrim(kept.w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D\0022\002D') <> '')
   ), base AS (
     SELECT txt, pg_catalog.websearch_to_tsquery(config, txt) AS q FROM typed
   ),

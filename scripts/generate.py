@@ -214,8 +214,11 @@ AS $fn$
     WHERE w <> ''
   ), kept AS (
     SELECT w, n, earlier_quotes,
-           pg_catalog.lag(w) OVER (ORDER BY n) AS prev_w,
-           pg_catalog.lag(earlier_quotes) OVER (ORDER BY n) AS prev_earlier_quotes,
+           -- Previous meaningful token (punctuation-only tokens skipped, so
+           -- "or ( or" still counts as two "or"s in a row).
+           pg_catalog.max(n) FILTER (
+             WHERE pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-/')}) <> '')
+             OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prev_n,
            -- Is there a searchable word (not a dangling "or", not punctuation)
            -- before / after this token, once stopwords are gone?
            pg_catalog.bool_or(NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0)
@@ -229,13 +232,14 @@ AS $fn$
        OR pg_catalog.strpos(w, '"') > 0
        OR NOT (pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION)}) = ANY ({sql_stop}))
   ), typed AS (
-    SELECT pg_catalog.string_agg(w, ' ' ORDER BY n) AS txt
+    SELECT pg_catalog.string_agg(kept.w, ' ' ORDER BY kept.n) AS txt
     FROM kept
-    WHERE NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0
-               AND (NOT coalesce(word_before, false)
-                    OR NOT coalesce(word_after, false)
-                    OR (prev_w = 'or' AND coalesce(prev_earlier_quotes, 0) % 2 = 0)))
-    HAVING pg_catalog.bool_or(pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-')}) <> '')
+    LEFT JOIN kept prev ON prev.n = kept.prev_n
+    WHERE NOT (kept.w = 'or' AND coalesce(kept.earlier_quotes, 0) % 2 = 0
+               AND (NOT coalesce(kept.word_before, false)
+                    OR NOT coalesce(kept.word_after, false)
+                    OR (prev.w = 'or' AND coalesce(prev.earlier_quotes, 0) % 2 = 0)))
+    HAVING pg_catalog.bool_or(pg_catalog.btrim(kept.w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-')}) <> '')
   ), base AS (
     SELECT txt, pg_catalog.websearch_to_tsquery(config, txt) AS q FROM typed
   ),
