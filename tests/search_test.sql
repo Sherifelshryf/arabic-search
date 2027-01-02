@@ -275,5 +275,22 @@ DO $$ BEGIN
   IF arabic_prefix_tsquery('- . / !') IS NOT NULL THEN RAISE EXCEPTION 'FAIL only-punctuation prefix query should be NULL'; END IF;
 END $$;
 
+-- An "or" left dangling when the word next to it is a stopword (or when it is
+-- typed at an end) is dropped, not searched as the English word "or".
+-- A quoted "or" stays part of the phrase.
+INSERT INTO places VALUES
+  (140, 'مطعم النيل'),
+  (141, 'كافيه النيل'),
+  (142, 'this or that');
+SELECT pg_temp.expect('or before a stopword is dropped', arabic_tsquery('مطعم or في'), '{23,140}');
+SELECT pg_temp.expect('trailing or is dropped', arabic_tsquery('مطعم or'), '{23,140}');
+SELECT pg_temp.expect('or after a stopword is dropped', arabic_tsquery('في or مطعم'), '{23,140}');
+SELECT pg_temp.expect('double or from a stopword between them', arabic_tsquery('مطعم or من or كافيه'), '{23,140,141}');
+SELECT pg_temp.expect('quoted or stays in the phrase', arabic_tsquery('"this or that"'), '{142}');
+DO $$ BEGIN
+  IF arabic_tsquery('or') IS NOT NULL THEN RAISE EXCEPTION 'FAIL lone or query should be NULL'; END IF;
+  RAISE NOTICE 'ok  lone or is NULL';
+END $$;
+
 DROP TABLE places;
 \echo 'search_test.sql: all checks passed'

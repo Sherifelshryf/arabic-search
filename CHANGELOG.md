@@ -5,6 +5,7 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 ## Unreleased
 
 ### Fixed
+- An `or` left dangling when the word next to it is a stopword is now dropped instead of being searched as the English word "or", so `مطعم or في` and `في or مطعم` find `مطعم`, and `مطعم or من or كافيه` finds either. A quoted `"this or that"` is unchanged (#73). Only the query changes; no index rebuild is needed.
 - `arabic_tsquery` now returns `NULL` when only a quote or a minus has been typed (`"`, `""`, `-`), instead of an empty query with a Postgres notice (#14).
 - `arabic_tsquery` and `arabic_plural_tsquery` now also return `NULL` when only other punctuation has been typed (such as `/` or `- . / !`), instead of an empty query.
 

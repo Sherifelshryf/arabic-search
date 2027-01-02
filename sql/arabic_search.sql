@@ -75,6 +75,8 @@ $fn$;
 --    Supports web-search syntax: "exact phrase", or, -exclude.
 --    Preserve words inside quotes. Return NULL if only unquoted stopwords
 --    or punctuation (a lone quote or minus while typing) remain.
+--    An unquoted "or" left dangling by stopword removal (first, last, or
+--    right after another "or") is dropped, not searched as a word.
 --    A word also finds itself with "al" in front, and the other way round.
 CREATE OR REPLACE FUNCTION arabic_tsquery(query text, config regconfig DEFAULT 'pg_catalog.arabic')
 RETURNS tsquery
@@ -90,12 +92,29 @@ AS $fn$
     FROM pg_catalog.unnest(pg_catalog.string_to_array(pg_catalog.regexp_replace(pg_catalog.regexp_replace(arabic_normalize(query), U&'\0028\003F\003C\003D\0028\005E\007C \0029\002D\005B\005E \005D\002A\0029\0028\0028\003F\003C\003D\005B0\002D9\005D\0029\0028\003F\003D\005B\0621\002D\064A\005D\0029\007C\0028\003F\003C\003D\005B\0621\002D\064A\005D\0029\0028\003F\003D\005B0\002D9\005D\0029\0029', ',', 'g'), U&'\0028\003F\003C\003D\005B0\002D9\005D\0029\0028\003F\003D\005B\0621\002D\064A\005D\0029\007C\0028\003F\003C\003D\005B\0621\002D\064A\005D\0029\0028\003F\003D\005B0\002D9\005D\0029', ' ', 'g'), ' '))
          WITH ORDINALITY AS t(w, n)
     WHERE w <> ''
-  ), typed AS (
-    SELECT pg_catalog.string_agg(w, ' ' ORDER BY n) AS txt
+  ), kept AS (
+    SELECT w, n, earlier_quotes,
+           pg_catalog.lag(w) OVER (ORDER BY n) AS prev_w,
+           pg_catalog.lag(earlier_quotes) OVER (ORDER BY n) AS prev_earlier_quotes,
+           -- Is there a searchable word (not a dangling "or", not punctuation)
+           -- before / after this token, once stopwords are gone?
+           pg_catalog.bool_or(NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0)
+                              AND pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D\0022\002D\002F') <> '')
+             OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS word_before,
+           pg_catalog.bool_or(NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0)
+                              AND pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D\0022\002D\002F') <> '')
+             OVER (ORDER BY n ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS word_after
     FROM tokens
     WHERE coalesce(earlier_quotes, 0) % 2 = 1
        OR pg_catalog.strpos(w, '"') > 0
        OR NOT (pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D') = ANY (ARRAY[U&'\0641\064A', U&'\0645\0646', U&'\0627\0644\064A', U&'\0639\0646', U&'\0645\0639', U&'\0627\0648', U&'\062B\0645', U&'\0648', U&'\0627\0646', U&'\0627\0646\0647', U&'\0642\062F', U&'\0647\0644', U&'\0643\0644', U&'\0628\064A\0646', U&'\0639\0646\062F', U&'\062D\062A\064A', U&'\0627\0630\0627', U&'\0643\0645\0627', U&'\0645\0646\0630', U&'\0644\062F\064A', U&'\0647\0630\0627', U&'\0647\0630\0647', U&'\0630\0644\0643', U&'\062A\0644\0643', U&'\0627\0644\062A\064A', U&'\0627\0644\0630\064A', U&'\0627\0644\0630\064A\0646', U&'\0647\0648', U&'\0647\064A', U&'\0647\0645', U&'\0627\0644\0644\064A', U&'\062F\0647', U&'\062F\064A', U&'\062F\0648\0644', U&'\0639\0634\0627\0646', U&'\0639\0644\0634\0627\0646', U&'\0628\062A\0627\0639', U&'\0628\062A\0627\0639\0647', U&'\0628\062A\0627\0639\062A', U&'\0628\062A\0648\0639', U&'\0628\062A\0627\0639\064A', U&'\0628\062A\0627\0639\0643', U&'\0628\062A\0627\0639\0646\0627', U&'\062F\064A\0627\0644', U&'\062F\064A\0627\0644\064A', U&'\062F\064A\0627\0644\0643', U&'\062F\064A\0627\0644\0646\0627', U&'\062A\0628\0639', U&'\062A\0628\0639\064A', U&'\062A\0628\0639\0643', U&'\062A\0628\0639\0646\0627', U&'\0634\0648', U&'\0644\064A\0634', U&'\0639\0644\0627\0634', U&'\0643\064A\0641\0627\0634', U&'\062F\0627\0628\0627', U&'\0634\0646\0648', U&'\0627\0644\062D\064A\0646', U&'\0647\0644\0642', U&'\0645\0634\0627\0646', U&'\0648\064A\0646', U&'\0641\064A\0646', U&'\0627\064A\0646', U&'\0643\064A\0641', U&'\0644\0645\0627\0630\0627', U&'\0644\064A\0647', U&'\0627\0632\0627\064A']::text[]))
+  ), typed AS (
+    SELECT pg_catalog.string_agg(w, ' ' ORDER BY n) AS txt
+    FROM kept
+    WHERE NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0
+               AND (NOT coalesce(word_before, false)
+                    OR NOT coalesce(word_after, false)
+                    OR (prev_w = 'or' AND coalesce(prev_earlier_quotes, 0) % 2 = 0)))
     HAVING pg_catalog.bool_or(pg_catalog.btrim(w, U&'\002C\002E\003B\003A\0021\003F\0028\0029\005B\005D\007B\007D\0022\002D') <> '')
   ), base AS (
     SELECT txt, pg_catalog.websearch_to_tsquery(config, txt) AS q FROM typed
