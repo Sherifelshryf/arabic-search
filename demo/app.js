@@ -111,7 +111,7 @@ function go(add) {
   for (const b of $("examples").querySelectorAll("button")) b.setAttribute("aria-pressed", b.textContent === q);
   $("sql-as").textContent = $("plurals").checked ? SQL.plurals : SQL.ours;
   // After the #, so the search is never sent to the server.
-  try { history.replaceState(null, "", q ? "#q=" + encodeURIComponent(q) : location.pathname); } catch {}
+  try { history.replaceState(null, "", q ? "#q=" + encodeURIComponent(q) + ($("plurals").checked ? "" : "&plurals=off") : location.pathname); } catch {}
   if (failed) return;
   asked++;
   worker.postMessage({ n: asked, q, plurals: $("plurals").checked, add });
@@ -184,10 +184,23 @@ $("add").onsubmit = (e) => {
   go(t);
 };
 
-const fromLink = () => { try { return decodeURIComponent(location.hash.match(/^#q=(.+)/)?.[1] ?? ""); } catch { return ""; } };
-addEventListener("hashchange", () => { const q = fromLink(); if (q && q !== $("q").value.trim()) { $("q").value = q; go(); } });
+// A link without the plurals setting has them on. An "&" in the search is sent
+// as %26, so it can't be taken for the setting.
+const fromLink = () => {
+  const [, q = "", off] = location.hash.match(/^#q=(.+?)(&plurals=off)?$/) ?? [];
+  try { return { q: decodeURIComponent(q), plurals: !off }; } catch { return { q: "", plurals: true }; }
+};
+addEventListener("hashchange", () => {
+  const { q, plurals } = fromLink();
+  if (!q || (q === $("q").value.trim() && plurals === $("plurals").checked)) return;
+  $("q").value = q;
+  $("plurals").checked = plurals;
+  go();
+});
 
 $("sql-pg").textContent = SQL.stock;
-$("q").value = fromLink() || examples[0].q;
+const link = fromLink();
+$("q").value = link.q || examples[0].q;
+$("plurals").checked = link.plurals;
 drawAds();
 go();
