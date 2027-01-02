@@ -195,6 +195,8 @@ $fn$;
 --    Supports web-search syntax: "exact phrase", or, -exclude.
 --    Preserve words inside quotes. Return NULL if only unquoted stopwords
 --    or punctuation (a lone quote or minus while typing) remain.
+--    An unquoted "or" left dangling by stopword removal (first, last, or
+--    right after another "or") is dropped, not searched as a word.
 --    A word also finds itself with "al" in front, and the other way round.
 CREATE OR REPLACE FUNCTION arabic_tsquery(query text, config regconfig DEFAULT 'pg_catalog.arabic')
 RETURNS tsquery
@@ -210,13 +212,34 @@ AS $fn$
     FROM pg_catalog.unnest(pg_catalog.string_to_array({sql_query_text}, ' '))
          WITH ORDINALITY AS t(w, n)
     WHERE w <> ''
-  ), typed AS (
-    SELECT pg_catalog.string_agg(w, ' ' ORDER BY n) AS txt
+  ), kept AS (
+    SELECT w, n, earlier_quotes,
+           -- Previous meaningful token (punctuation-only tokens skipped, so
+           -- "or ( or" still counts as two "or"s in a row).
+           pg_catalog.max(n) FILTER (
+             WHERE pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-/')}) <> '')
+             OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS prev_n,
+           -- Is there a searchable word (not a dangling "or", not punctuation)
+           -- before / after this token, once stopwords are gone?
+           pg_catalog.bool_or(NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0)
+                              AND pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-/')}) <> '')
+             OVER (ORDER BY n ROWS BETWEEN UNBOUNDED PRECEDING AND 1 PRECEDING) AS word_before,
+           pg_catalog.bool_or(NOT (w = 'or' AND coalesce(earlier_quotes, 0) % 2 = 0)
+                              AND pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-/')}) <> '')
+             OVER (ORDER BY n ROWS BETWEEN 1 FOLLOWING AND UNBOUNDED FOLLOWING) AS word_after
     FROM tokens
     WHERE coalesce(earlier_quotes, 0) % 2 = 1
        OR pg_catalog.strpos(w, '"') > 0
        OR NOT (pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION)}) = ANY ({sql_stop}))
-    HAVING pg_catalog.bool_or(pg_catalog.btrim(w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-')}) <> '')
+  ), typed AS (
+    SELECT pg_catalog.string_agg(kept.w, ' ' ORDER BY kept.n) AS txt
+    FROM kept
+    LEFT JOIN kept prev ON prev.n = kept.prev_n
+    WHERE NOT (kept.w = 'or' AND coalesce(kept.earlier_quotes, 0) % 2 = 0
+               AND (NOT coalesce(kept.word_before, false)
+                    OR NOT coalesce(kept.word_after, false)
+                    OR (prev.w = 'or' AND coalesce(prev.earlier_quotes, 0) % 2 = 0)))
+    HAVING pg_catalog.bool_or(pg_catalog.btrim(kept.w, {sql_u(STOPWORD_EDGE_PUNCTUATION + '"-')}) <> '')
   ), base AS (
     SELECT txt, pg_catalog.websearch_to_tsquery(config, txt) AS q FROM typed
   ),
