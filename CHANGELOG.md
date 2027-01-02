@@ -22,6 +22,7 @@ All notable changes to this project are listed here. Versions follow [Semantic V
 ### Added
 - `چ` now matches `ج`, so `جينز` finds `چينز`.
 - Plurals add-on: dual forms for `غرفة`, `شقة`, `سنة`, `شهر`, `يوم`, `ساعة`, `محل`, `دور`, `باب` and `سيارة` now find their singular and vice versa (#39).
+- Plurals add-on: school and work words such as `درس`, `مدير`, `خبير` and `وظيفة` now find their plurals and the other way round (#66). Run `sql/arabic_search_plurals.sql` again to get them.
 - `scripts/test.py`: run every test on Windows without bash, Git Bash or WSL (#3, #8, thanks @haosonqw1322-arch).
 - Question words `أين`, `كيف`, `لماذا`, `ليه` and `ازاي`, and the `بتوع`, `بتاعي`, `بتاعك` and `بتاعنا` forms of `بتاع`, are now skipped like the other stopwords, so `أين مطعم سمك` and `ازاي مطعم سمك` both find `مطعم سمك` (#53).
 

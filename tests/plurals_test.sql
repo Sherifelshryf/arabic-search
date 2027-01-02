@@ -13,7 +13,8 @@ INSERT INTO arabic_search_plurals VALUES
   ('شيخ', 'شيوخ'),
   ('شيخ', 'مشايخ'),
   ('غرفة', 'غرفتين'),
-  ('سنة', 'سنتين');
+  ('سنة', 'سنتين'),
+  ('مدير', 'مدراء');
 
 DROP TABLE IF EXISTS plural_places;
 CREATE TABLE plural_places (id int PRIMARY KEY, name text NOT NULL);
@@ -29,7 +30,9 @@ INSERT INTO plural_places VALUES
   (9, 'صيدلية مصطفى'),
   (11, 'والمدرسة القديمة'),
   (12, 'شقة غرفتين وصالة'),
-  (13, 'خبرة سنتين');
+  (13, 'خبرة سنتين'),
+  (14, 'اجتماع المدراء'),
+  (15, 'مدير المبيعات');
 CREATE INDEX plural_places_fts ON plural_places USING gin (arabic_tsvector(name));
 
 CREATE OR REPLACE FUNCTION pg_temp.expect(label text, query tsquery, want int[]) RETURNS void
@@ -60,6 +63,8 @@ SELECT pg_temp.expect('one singular, two plurals', arabic_plural_tsquery('شيخ
 SELECT pg_temp.expect('dual finds singular', arabic_plural_tsquery('غرفتين'), '{12}');
 SELECT pg_temp.expect('singular finds dual', arabic_plural_tsquery('غرفة'), '{12}');
 SELECT pg_temp.expect('dual سنة finds singular', arabic_plural_tsquery('سنتين'), '{13}');
+SELECT pg_temp.expect('work word, singular finds plural', arabic_plural_tsquery('مدير'), '{14,15}');
+SELECT pg_temp.expect('work word, plural finds singular', arabic_plural_tsquery('مدراء'), '{14,15}');
 SELECT pg_temp.expect('words not in the list are unchanged', arabic_plural_tsquery('صيدلية'), '{9}');
 SELECT pg_temp.expect('arabic_tsquery itself is unchanged', arabic_tsquery('مطاعم'), '{2}');
 
